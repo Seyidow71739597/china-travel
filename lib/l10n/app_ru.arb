@@ -1,0 +1,186 @@
+{
+  "@@locale": "ru",
+  "appTitle": "China Travel",
+  "noConnection": "Нет подключения. Для карты подключитесь через VPN",
+  "retry": "Повторить",
+  "noConnectionNav": "Нет доступа к Google. Для Google Maps подключитесь через VPN",
+  "openInGoogleMaps": "Открыть в Google Maps",
+  "openInGoogleMapsPart": "Google Maps, часть {n}",
+  "@openInGoogleMapsPart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mapNormal": "Обычная",
+  "mapSatellite": "Спутник",
+  "addPlace": "Добавить место",
+  "planRoute": "Рассчитать маршрут",
+  "planning": "Считаю маршрут…",
+  "go": "Ехать",
+  "cancel": "Отмена",
+  "save": "Сохранить",
+  "delete": "Удалить",
+  "settings": "Настройки",
+  "language": "Язык",
+  "hoursN": "{n} ч",
+  "@hoursN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHint": "Найти место",
+  "searchNeedsKey": "Для поиска нужен ключ Google",
+  "notFound": "Ничего не найдено",
+  "linkHint": "Ссылка Google Maps или «широта, долгота»",
+  "invalidLink": "Не удалось распознать ссылку",
+  "coordSystemQuestion": "Откуда эти координаты?",
+  "coordGcj": "Google Maps (Китай)",
+  "coordWgs": "GPS / фото (WGS-84)",
+  "nameLabel": "Название",
+  "newPlace": "Новое место",
+  "category": "Категория",
+  "catFactory": "Фабрика",
+  "catBazaar": "Рынок",
+  "catMarket": "Магазин",
+  "catRestaurant": "Ресторан",
+  "catOffice": "Офис",
+  "catOther": "Другое",
+  "visitDuration": "Время на месте",
+  "note": "Заметка",
+  "website": "Сайт",
+  "websiteHint": "Адрес сайта (необязательно)",
+  "openWebsite": "Открыть сайт",
+  "deleted": "Удалено: {name}",
+  "@deleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Отменить",
+  "deleteAll": "Удалить все места",
+  "deleteAllConfirm": "Удалить все места? Это нельзя отменить.",
+  "address": "Адрес",
+  "emptyList": "Мест пока нет. Начните с «Добавить место».",
+  "yourLocation": "Ваше местоположение",
+  "reasonNearestToYou": "Ближе всего к вам",
+  "reasonFirstInList": "Первое в списке",
+  "reasonNearestNext": "Ближе всего от «{prev}»",
+  "@reasonNearestNext": {
+    "placeholders": {
+      "prev": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonNext": "Дальше от «{prev}»",
+  "@reasonNext": {
+    "placeholders": {
+      "prev": {
+        "type": "String"
+      }
+    }
+  },
+  "warnNoApiKey": "Нет ключа Google: время примерное",
+  "warnQuota": "Лимит Google исчерпан: время примерное",
+  "warnConnection": "Нет связи с Google: время примерное",
+  "warnApiError": "Ошибка Google: часть времени примерная",
+  "warnNoLocation": "Местоположение не найдено: начали с первого места",
+  "warnFarFromStart": "Вы не в Китае: начали с первого места",
+  "addSamplePlaces": "Добавить тестовые места",
+  "errInvalidKey": "Ключ Google не подходит",
+  "errQuota": "Лимит Google исчерпан",
+  "errNetwork": "Нет связи",
+  "errNoPlaces": "Сначала добавьте места",
+  "checkUpdate": "Проверить обновление",
+  "currentVersion": "Версия: {v}",
+  "@currentVersion": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "upToDate": "У вас последняя версия",
+  "updateAvailable": "Новая версия: {v}",
+  "@updateAvailable": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadUpdate": "Скачать",
+  "downloading": "Загрузка… {p}%",
+  "@downloading": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "updateError": "Не удалось проверить обновление",
+  "downloadError": "Не удалось скачать",
+  "holdToDelete": "Удерживайте, чтобы удалить",
+  "deletedDone": "Удалено",
+  "placesSummary": "{n} мест · {m} посещено",
+  "@placesSummary": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "welcome": "Добро пожаловать",
+  "errAllVisited": "Все места посещены",
+  "visited": "Посещено",
+  "markVisited": "Отметить посещённым",
+  "photos": "Фото",
+  "takePhoto": "Снять",
+  "fromGallery": "Из галереи",
+  "deletePhoto": "Удалить фото",
+  "errOther": "Что-то пошло не так",
+  "durMinutes": "{m} мин",
+  "@durMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "durHoursMinutes": "{h} ч {m} мин",
+  "@durHoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "meters": "{m} м",
+  "@meters": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "kilometers": "{km} км",
+  "@kilometers": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  }
+}

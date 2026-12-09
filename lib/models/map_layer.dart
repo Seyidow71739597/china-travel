@@ -1,0 +1,1 @@
+enum MapLayer { normal, satellite }

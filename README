@@ -1,0 +1,42 @@
+Çin Seyahat Planlayıcı (APK): Proje Planı
+1. En kritik konu: Harita servisi
+Google Maps Çin'de pek işe yaramaz. Veri eksik, otobüs ve metro rotası yok, ayrıca uygulama Çin'de VPN olmadan açılmaz. Bu yüzden şunlardan birini kullanmalıyız:
+
+Servis	Araba	Otobüs/Metro	Not
+Amap (高德 Gaode) ✅ önerim	Var	Var (şehir içi ve şehirlerarası)	En iyi API, Android SDK'sı var
+Baidu Maps	Var	Var	Alternatif
+⚠️ Amap geliştirici hesabı açarken bazen Çin telefon numarası isteniyor. Bunu baştan kontrol etmemiz gerekiyor.
+⚠️ Çin'de koordinatlar GCJ-02 sisteminde. Google'dan alınan konum (WGS-84) birkaç yüz metre kayar, bu yüzden uygulama otomatik dönüştürme yapmalı.
+
+2. Uygulama ne yapacak?
+Yer ekleme: Adla arama, haritada işaretleme ya da Google/Amap linki yapıştırma. 10'dan fazla yer eklenebilecek.
+Başlangıç noktası: Otel veya mevcut konum.
+Mesafe matrisi: Her yer çifti için Amap API'den şunlar alınacak:
+🚗 Araba süresi ve km
+🚌 Otobüs/metro süresi, aktarma sayısı ve ücret
+🚶 Yürüme süresi (yakın yerler için)
+En iyi sıralama (rota optimizasyonu): Tüm yerleri en kısa toplam sürede gezen sıra hesaplanacak. 15 yere kadar kesin sonuç veren algoritma, daha fazlası için hızlı ve yaklaşık bir algoritma kullanılacak.
+Günlere bölme: Örneğin günde 8 saat ve her yerde ortalama kalış süresi verilince plan "1. Gün, 2. Gün…" diye ayrılacak.
+Sonuç ekranı:
+Haritada numaralı rota çizgisi
+"1 → 2: Araba 18 dk / Otobüs 35 dk (1 aktarma)" gibi liste
+Her adımda "Amap'ta aç" butonu ile navigasyon
+Offline kayıt: Plan telefona kaydedilecek. Çin'de internet sorunu olursa da görüntülenebilecek.
+3. Teknoloji
+Flutter (Dart): Hızlı geliştirilir, APK'sı kolay çıkar, Amap için Flutter paketi var. Alternatifi Kotlin + Jetpack Compose olabilir.
+Yerel veritabanı: SQLite veya Hive. Yerler ve planlar burada saklanacak.
+Amap Web Service API: Rota ve süre hesapları için.
+Sunucu gerekmiyor: Her şey telefonda çalışacak.
+4. Geliştirme aşamaları
+Kurulum: Flutter projesi, Amap API anahtarı, harita ekranı
+Yer yönetimi: Ekleme, silme, listeleme, haritada gösterme
+Süre hesapları: Araba, otobüs ve yürüme süreleri (Amap API)
+Optimizasyon: En iyi sıralama ve günlere bölme
+Sonuç ekranı: Rota çizimi, detay listesi, navigasyona yönlendirme
+Paketleme: Offline kayıt, Türkçe arayüz, APK build
+5. Başlamadan önce netleştirmemiz gerekenler
+Yerleri nasıl vereceksiniz? Ad, koordinat ya da Google Maps linki olabilir.
+Yerler tek şehirde mi (örneğin hepsi Şanghay'da), yoksa farklı şehirlerde mi? Farklı şehirlerdeyse şehirlerarası tren veya uçak da hesaba girmeli mi?
+Kaç gün kalacaksınız? Her gün aynı otele mi döneceksiniz?
+Amap geliştirici hesabı açabilecek misiniz? Çin numarası olan bir tanıdık da olabilir. Açamazsak ilk sürümde süreleri tahmini hesaplarız.
+Bu sorulara cevap verirseniz 1. aşamayla, yani Flutter projesinin kurulumuyla başlayabilirim. Yer listesini şimdiden de gönderebilirsiniz.
