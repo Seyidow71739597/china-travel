@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travel_planner/models/attachment.dart';
 import 'package:travel_planner/models/category.dart';
 import 'package:travel_planner/models/leg.dart';
 import 'package:travel_planner/models/place.dart';
@@ -24,6 +25,11 @@ void main() {
     website: 'https://yiwu.example.com',
     visited: true,
     photos: ['/a/1.jpg', '/a/2.jpg'],
+    nameEn: 'Yiwu Market',
+    nameZh: '义乌国际商贸城',
+    addressEn: 'Futian Rd, Yiwu',
+    addressZh: '义乌市福田路',
+    phone: '+86 579 0000',
   );
 
   test('Place JSON gidiş-dönüş', () {
@@ -39,9 +45,30 @@ void main() {
     expect(p.website, '');
     expect(p.visited, isFalse);
     expect(p.photos, isEmpty);
+    expect(p.nameEn, '');
+    expect(p.nameZh, '');
+    expect(p.addressEn, '');
+    expect(p.addressZh, '');
+    expect(p.phone, '');
+    final q = p.copyWith(nameEn: 'E', nameZh: 'Z', addressEn: 'AE', addressZh: 'AZ', phone: '1');
+    expect([q.nameEn, q.nameZh, q.addressEn, q.addressZh, q.phone], ['E', 'Z', 'AE', 'AZ', '1']);
     expect(p.copyWith(visited: true, photos: ['x']).photos, ['x']);
     expect(p.copyWith(website: 'a.cn').website, 'a.cn');
     expect(p.copyWith(visitMinutes: 75).visitMinutes, 75);
+  });
+
+  test('Place yeni alanlar JSON gidiş-dönüş', () {
+    final back = Place.fromJson(roundTrip(place.toJson()));
+    expect(back.nameZh, '义乌国际商贸城');
+    expect(back.addressZh, '义乌市福田路');
+    expect(back.nameEn, 'Yiwu Market');
+    expect(back.addressEn, 'Futian Rd, Yiwu');
+    expect(back.phone, '+86 579 0000');
+  });
+
+  test('otel kategorisi adla okunur, diğerlerinden önce Başga sonda', () {
+    expect(categoryFromName('hotel'), PlaceCategory.hotel);
+    expect(PlaceCategory.values.last, PlaceCategory.other);
   });
 
   test('Leg polyline JSON [[lat,lng]]', () {
@@ -95,5 +122,28 @@ void main() {
     final back = RoutePlan.fromJson(roundTrip(j));
     expect(back.start, isNull);
     expect(back.warnings, [PlanWarning.noLocation]);
+  });
+
+  test('Attachment json gidiş-dönüş', () {
+    final a = Attachment(
+      id: 'a1', placeId: 'p1', name: 'Price list.pdf', ext: 'pdf', size: 1234,
+      addedAt: DateTime(2026, 12, 10, 9, 30), path: '/files/a1.pdf');
+    final back = Attachment.fromJson(roundTrip(a.toJson()));
+    expect(back.id, 'a1');
+    expect(back.placeId, 'p1');
+    expect(back.name, 'Price list.pdf');
+    expect(back.ext, 'pdf');
+    expect(back.size, 1234);
+    expect(back.addedAt, DateTime(2026, 12, 10, 9, 30));
+    expect(back.path, '/files/a1.pdf');
+    expect(back.kind, DocKind.pdf);
+  });
+
+  test('docKindOf uzantıdan tür bulur', () {
+    expect(docKindOf('PDF'), DocKind.pdf);
+    expect(docKindOf('docx'), DocKind.word);
+    expect(docKindOf('xlsx'), DocKind.excel);
+    expect(docKindOf('pptx'), DocKind.powerpoint);
+    expect(docKindOf('zip'), isNull);
   });
 }

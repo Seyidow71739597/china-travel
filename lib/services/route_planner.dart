@@ -5,13 +5,13 @@ import '../models/plan_codes.dart';
 import 'day_planner.dart';
 import 'estimator.dart';
 import 'geo.dart';
-import 'google_client.dart';
 import 'leg_cache.dart';
+import 'route_client.dart';
 import 'route_optimizer.dart';
 
 /// Hata → uyarı kodu.
 PlanWarning warningFor(Object e) {
-  if (e is GoogleException) {
+  if (e is RouteException) {
     return e.isQuota ? PlanWarning.quotaExceeded : PlanWarning.apiError;
   }
   return PlanWarning.connectionError;
@@ -22,7 +22,8 @@ PlanWarning warningFor(Object e) {
 class RoutePlanner {
   RoutePlanner({required this.client, required this.cache});
 
-  final GoogleClient? client;
+  /// Google Routes ya da OpenRouteService; null = kuş uçuşu tahmin.
+  final RouteClient? client;
   final LegCache cache;
 
   /// Google matrisinin en fazla nokta sayısı.
@@ -31,29 +32,41 @@ class RoutePlanner {
   /// Konum yokken sanal başlangıçtan ilk yer dışındakilere maliyet.
   static const _blocked = 1e9;
 
-  Future<RoutePlan> plan(List<Place> places, LatLng? start, PlanSettings s) async {
+  /// [fallbackStart]: konum yoksa ya da Çin dışındaysa başlangıç (varış havalimanı).
+  /// [firstId]: listede varsa zorunlu ilk durak (ilk hedef).
+  /// [inChina]: konum (GCJ-02) Çin içinde mi; verilmezse kaba dikdörtgen.
+  Future<RoutePlan> plan(List<Place> places, LatLng? start, PlanSettings s,
+      {LatLng? fallbackStart, String? firstId, bool Function(LatLng gcj)? inChina}) async {
     if (places.isEmpty) throw ArgumentError('places empty');
     final warnings = <PlanWarning>[];
-    if (start == null) {
-      warnings.add(PlanWarning.noLocation);
-    } else if (CoordTransform.outOfChina(start.$1, start.$2)) {
-      // Henüz Çin'de değilsiniz (ör. evde deneme): konumdan başlamak anlamsız.
-      start = null;
-      warnings.add(PlanWarning.farFromStart);
+    final isInside = inChina ?? (p) => !CoordTransform.outOfChina(p.$1, p.$2);
+    final outside = start != null && !isInside(start);
+    if (start == null || outside) {
+      if (fallbackStart != null) {
+        start = fallbackStart;
+        warnings.add(PlanWarning.startAirport);
+      } else {
+        // Henüz Çin'de değilsiniz (ör. evde deneme): konumdan başlamak anlamsız.
+        start = null;
+        warnings.add(outside ? PlanWarning.farFromStart : PlanWarning.noLocation);
+      }
     }
     if (client == null) warnings.add(PlanWarning.noApiKey);
 
     final pts = [for (final p in places) (p.lat, p.lng)];
     final real = await _matrix([if (start != null) start, ...pts], s, warnings);
 
-    // Düğüm 0 = başlangıç. Konum yoksa sanal düğüm ilk yere zorlar.
+    // Düğüm 0 = başlangıç. Zorunlu ilk durak: ilk hedef, yoksa (konum da yoksa) listenin ilki.
     final n = places.length + 1;
+    final firstIdx = places.indexWhere((p) => p.id == firstId);
+    final forced = firstIdx >= 0 ? firstIdx + 1 : (start == null ? 1 : null);
     final cost = List.generate(n, (_) => List<num>.filled(n, 0));
     for (var i = 1; i < n; i++) {
       for (var j = 1; j < n; j++) {
         cost[i][j] = start != null ? real[i][j] : real[i - 1][j - 1];
       }
-      cost[0][i] = start != null ? real[0][i] : (i == 1 ? 0 : _blocked);
+      final fromStart = start != null ? real[0][i] : 0;
+      cost[0][i] = forced == null || forced == i ? fromStart : _blocked;
     }
 
     final order = RouteOptimizer.solve(cost);
@@ -74,7 +87,9 @@ class RoutePlanner {
       final stops = <PlannedStop>[];
       for (final node in dayNodes[d]) {
         final place = places[node - 1];
-        final reason = _reason(prev, node, start != null, cost, visited, n);
+        final reason = prev == 0 && node == firstIdx + 1
+            ? StopReason.firstDestination
+            : _reason(prev, node, start != null, cost, visited, n);
         final leg = prev == 0 && start == null
             ? const Leg(durationSec: 0, distanceM: 0)
             : await _leg(prev == 0 ? start! : pts[prev - 1], pts[node - 1], s, warnings);

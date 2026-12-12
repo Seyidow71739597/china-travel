@@ -7,6 +7,7 @@ import 'package:travel_planner/models/plan_codes.dart';
 import 'package:travel_planner/models/travel_mode.dart';
 import 'package:travel_planner/services/google_client.dart';
 import 'package:travel_planner/services/leg_cache.dart';
+import 'package:travel_planner/services/ors_client.dart';
 import 'package:travel_planner/services/route_planner.dart';
 
 /// Noktalar arası süre: |enlem farkı| * 1000 saniye. Enlemler sıra ile ayrışır.
@@ -87,6 +88,61 @@ void main() {
     expect(plan.days.first.stops.first.reason, StopReason.nearestToYou);
   });
 
+  test('konum yok, havalimanı var: havalimanından başlar, startAirport', () async {
+    final plan = await RoutePlanner(client: FakeClient(), cache: LegCache())
+        .plan(places, null, const PlanSettings(), fallbackStart: (30.0, 120.0));
+    final stops = plan.days.expand((d) => d.stops).toList();
+    expect(plan.start, (30.0, 120.0));
+    expect(stops.map((s) => s.placeId), ['B', 'C', 'A']);
+    expect(stops.first.reason, StopReason.nearestToYou);
+    expect(stops.first.legFromPrev.durationSec, 100);
+    expect(plan.warnings, contains(PlanWarning.startAirport));
+    expect(plan.warnings, isNot(contains(PlanWarning.noLocation)));
+  });
+
+  test('konum Çin dışında, havalimanı var: havalimanından başlar', () async {
+    final plan = await RoutePlanner(client: FakeClient(), cache: LegCache())
+        .plan(places, (37.95, 58.38), const PlanSettings(), fallbackStart: (30.0, 120.0));
+    expect(plan.start, (30.0, 120.0));
+    expect(plan.warnings, contains(PlanWarning.startAirport));
+    expect(plan.warnings, isNot(contains(PlanWarning.farFromStart)));
+  });
+
+  test('konum dikdörtgen içinde ama gerçek sınır dışında: havalimanından', () async {
+    final plan = await RoutePlanner(client: FakeClient(), cache: LegCache()).plan(
+        places, (43.24, 76.89), const PlanSettings(), // Almatı
+        fallbackStart: (30.0, 120.0),
+        inChina: (p) => false);
+    expect(plan.start, (30.0, 120.0));
+    expect(plan.warnings, contains(PlanWarning.startAirport));
+  });
+
+  test('ilk hedef zorunlu ilk durak: firstDestination, sonrası en kısa', () async {
+    final plan = await RoutePlanner(client: FakeClient(), cache: LegCache())
+        .plan(places, (30.0, 120.0), const PlanSettings(), firstId: 'A');
+    final stops = plan.days.expand((d) => d.stops).toList();
+    expect(stops.map((s) => s.placeId), ['A', 'C', 'B']);
+    expect(stops.first.reason, StopReason.firstDestination);
+    expect(stops.first.legFromPrev.durationSec, 900);
+  });
+
+  test('ilk hedef, konum yok: yine ilk durak, yol 0', () async {
+    final plan = await RoutePlanner(client: FakeClient(), cache: LegCache())
+        .plan(places, null, const PlanSettings(), firstId: 'C');
+    final stops = plan.days.expand((d) => d.stops).toList();
+    expect(stops.first.placeId, 'C');
+    expect(stops.first.reason, StopReason.firstDestination);
+    expect(stops.first.legFromPrev.durationSec, 0);
+  });
+
+  test('ilk hedef listede yoksa (gidildi) yok sayılır', () async {
+    final plan = await RoutePlanner(client: FakeClient(), cache: LegCache())
+        .plan(places, (30.0, 120.0), const PlanSettings(), firstId: 'X');
+    final stops = plan.days.expand((d) => d.stops).toList();
+    expect(stops.map((s) => s.placeId), ['B', 'C', 'A']);
+    expect(stops.first.reason, StopReason.nearestToYou);
+  });
+
   test('client yok: tahmin, noApiKey', () async {
     final plan = await RoutePlanner(client: null, cache: LegCache())
         .plan(places, (30.0, 120.0), const PlanSettings());
@@ -121,6 +177,12 @@ void main() {
     await planner.plan(places, (30.0, 120.0), const PlanSettings());
     expect(first, 3);
     expect(client.routeCalls, 3);
+  });
+
+  test('ORS hataları da uyarı koduna çevrilir', () {
+    expect(warningFor(OrsException(429)), PlanWarning.quotaExceeded);
+    expect(warningFor(OrsException(403)), PlanWarning.apiError);
+    expect(warningFor(Exception('x')), PlanWarning.connectionError);
   });
 
   test('boş liste → ArgumentError', () {

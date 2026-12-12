@@ -17,7 +17,11 @@ Widget _broken(BuildContext _, Object __, StackTrace? ___) =>
     const ColoredBox(color: Color(0xFFF3F4F6), child: Center(child: Icon(LucideIcons.imageOff)));
 
 /// Tam ekran fotoğraf; sağ üstte silme.
-Future<void> showPhoto(BuildContext context, String placeId, String path) => Navigator.of(context).push(
+Future<void> showPhoto(BuildContext context, String placeId, String path) =>
+    showPhotoView(context, path, () => context.read<AppController>().removePhoto(placeId, path));
+
+/// Tam ekran fotoğraf; silme düğmesi [onDelete] çağırır (yer ya da cevap fotoğrafı). [onDelete] yoksa düğme de yok.
+Future<void> showPhotoView(BuildContext context, String path, VoidCallback? onDelete) => Navigator.of(context).push(
       MaterialPageRoute(builder: (ctx) {
         final l = AppLocalizations.of(ctx)!;
         return Scaffold(
@@ -26,15 +30,16 @@ Future<void> showPhoto(BuildContext context, String placeId, String path) => Nav
             backgroundColor: Colors.black,
             foregroundColor: Colors.white,
             actions: [
-              IconButton(
-                key: const ValueKey('delete-photo'),
-                tooltip: l.deletePhoto,
-                icon: const Icon(LucideIcons.trash2),
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  ctx.read<AppController>().removePhoto(placeId, path);
-                },
-              ),
+              if (onDelete != null)
+                IconButton(
+                  key: const ValueKey('delete-photo'),
+                  tooltip: l.deletePhoto,
+                  icon: const Icon(LucideIcons.trash2),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    onDelete();
+                  },
+                ),
             ],
           ),
           body: Center(child: InteractiveViewer(child: photoImage(path))),

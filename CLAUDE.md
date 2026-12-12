@@ -20,12 +20,27 @@ Tasarım: `docs/superpowers/specs/2026-12-09-china-travel-google-design.md`.
   Places API (New), Routes API. Amap kullanılmıyor.
 - Kullanıcı şu an kartsız, yani anahtarsız kullanıyor:
   - harita OpenStreetMap (`flutter_map`),
-  - sıralama kuş uçuşu tahmin,
+  - sıralama ve yol süresi OpenRouteService (`ORS_API_KEY`, kartsız); o da yoksa kuş uçuşu tahmin
+    (2026-12-10 kullanıcı onayı),
   - «Google Maps-da aç» butonu günün rotasını Google Maps uygulamasında açar.
-- Tek liste («China»). Gezi listesi, şehirler, otel ve dışa/içe aktarma yok.
+- Tek liste («China»). Gezi listesi, şehirler ve otel rezervasyonu yok.
+- Satyn alyş (satın alma / tedarikçi değerlendirme) dördüncü alt sekme (2026-12-11 kullanıcı kararı).
+  İstek: `docs/superpowers/specs/2026-12-11-procurement-request.md`; tasarım: `…-procurement-design.md`.
+  Bu modül için Word/Excel/PowerPoint dışa aktarma, Word'den cevap alma ve QR ile iki telefon arası
+  tek yönlü tam aktarım var (eski «dışa/içe aktarma yok» kararının yerine).
+  - Soru kategorileri ve sorular Soraglar'dan (`QuestionGroup`, `QuestionTemplate`); ikinci sistem yok.
+  - Bir hattın bütün firmaları aynı soru formu sürümünü alır; yayımlanan sürüm değişmez.
+  - QR aktarımında alan telefonun eski verisi, yeni veri tamamen doğrulanmadan silinmez.
+- Kitaphana (belge kütüphanesi) yerlerden bağımsız bir ana bölüm (alt sekme). Belgeler
+  yerlere çoka-çok bağlanır; `LibraryController` yerleri bilmez (2026-12-11 kullanıcı kararı).
+- Soraglar (iş ziyareti soru-cevap) üçüncü alt sekme (2026-12-11 kullanıcı kararı A). Sorular yalnızca
+  kullanıcının yazdığı / seçtiği sorulardır; kategoriye göre otomatik soru üretilmez, hazır grup yok.
+  `QaController` yerleri yalnızca kimlikle bilir; kayıt `qa_v1`; ziyaretler soruların kopyasını tutar.
+- Harita yazıları (2026-12-11 kullanıcı kararı A): Google'ın idari/su/arazi yazıları gizli; eyalet ve
+  şehir adları uygulamanın İngilizce katmanı, arayüz dilinden bağımsız. Sınır lacivert, eyaletler mavi-gri.
 - Sıralama telefonun konumundan başlar; konum yoksa listenin ilk yerinden. Yerlerin
-  kategorisi var (Fabrik, Bazar, Market, Restoran, Ofis, Başga).
-- Google anahtarı yalnızca git'e girmeyen `keys.json` içinde; koda gömülmez.
+  kategorisi var (Fabrik, Bazar, Market, Restoran, Ofis, Myhmanhana, Başga).
+- Google ve ORS anahtarları yalnızca git'e girmeyen `keys.json` içinde; koda gömülmez.
 - Uygulama içi koordinatlar **GCJ-02**.
   - Uydu görünümünde çizim için WGS-84'e çevrilir (`ui/map/map_points.dart`).
   - Dönüşümler `lib/services/geo.dart` içinde.

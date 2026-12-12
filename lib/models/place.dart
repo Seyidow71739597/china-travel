@@ -22,6 +22,13 @@ class Place {
   /// Uygulama klasörüne kopyalanmış fotoğrafların yolları.
   final List<String> photos;
 
+  /// Taksiye göstermek için isteğe bağlı İngilizce / Çince ad ve adres.
+  final String nameEn;
+  final String nameZh;
+  final String addressEn;
+  final String addressZh;
+  final String phone;
+
   const Place({
     required this.id,
     required this.name,
@@ -34,6 +41,11 @@ class Place {
     this.website = '',
     this.visited = false,
     this.photos = const [],
+    this.nameEn = '',
+    this.nameZh = '',
+    this.addressEn = '',
+    this.addressZh = '',
+    this.phone = '',
   });
 
   Place copyWith({
@@ -47,6 +59,11 @@ class Place {
     String? website,
     bool? visited,
     List<String>? photos,
+    String? nameEn,
+    String? nameZh,
+    String? addressEn,
+    String? addressZh,
+    String? phone,
   }) =>
       Place(
         id: id,
@@ -60,6 +77,11 @@ class Place {
         website: website ?? this.website,
         visited: visited ?? this.visited,
         photos: photos ?? this.photos,
+        nameEn: nameEn ?? this.nameEn,
+        nameZh: nameZh ?? this.nameZh,
+        addressEn: addressEn ?? this.addressEn,
+        addressZh: addressZh ?? this.addressZh,
+        phone: phone ?? this.phone,
       );
 
   Map<String, dynamic> toJson() => {
@@ -74,6 +96,11 @@ class Place {
         'website': website,
         'visited': visited,
         'photos': photos,
+        'nameEn': nameEn,
+        'nameZh': nameZh,
+        'addressEn': addressEn,
+        'addressZh': addressZh,
+        'phone': phone,
       };
 
   factory Place.fromJson(Map<String, dynamic> j) => Place(
@@ -88,5 +115,10 @@ class Place {
         website: (j['website'] as String?) ?? '',
         visited: (j['visited'] as bool?) ?? false,
         photos: [for (final x in (j['photos'] as List?) ?? const []) x as String],
+        nameEn: (j['nameEn'] as String?) ?? '',
+        nameZh: (j['nameZh'] as String?) ?? '',
+        addressEn: (j['addressEn'] as String?) ?? '',
+        addressZh: (j['addressZh'] as String?) ?? '',
+        phone: (j['phone'] as String?) ?? '',
       );
 }

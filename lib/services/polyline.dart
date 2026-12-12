@@ -11,7 +11,8 @@ List<LatLng> decodeGooglePolyline(String s) {
       result |= (b & 0x1f) << shift;
       shift += 5;
     } while (b >= 0x20 && i < s.length);
-    return (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
+    // ~x yerine -x-1: web'de (JavaScript) ~ işaretsiz 32 bit verir, negatif farklar bozulur.
+    return (result & 1) != 0 ? -(result >> 1) - 1 : (result >> 1);
   }
 
   while (i < s.length) {

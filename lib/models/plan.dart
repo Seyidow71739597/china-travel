@@ -3,7 +3,7 @@ import 'plan_codes.dart';
 import 'travel_mode.dart';
 
 /// Bir durağın neden bu sırada olduğu. Metin `labels.dart` içinde.
-enum StopReason { nearestToYou, firstInList, nearestNext, next }
+enum StopReason { nearestToYou, firstInList, nearestNext, next, firstDestination }
 
 /// Plan ayarları.
 class PlanSettings {

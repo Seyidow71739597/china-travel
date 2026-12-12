@@ -8,11 +8,17 @@ import 'package:travel_planner/models/leg.dart';
 import 'package:travel_planner/models/map_layer.dart';
 import 'package:travel_planner/models/place.dart';
 import 'package:travel_planner/models/plan_codes.dart';
+import 'package:travel_planner/models/qa.dart';
 import 'package:travel_planner/models/travel_mode.dart';
+import 'package:travel_planner/models/trip.dart';
+import 'package:travel_planner/services/airports.dart';
+import 'package:travel_planner/services/china_regions.dart';
+import 'package:travel_planner/services/file_service.dart';
 import 'package:travel_planner/services/geo.dart';
 import 'package:travel_planner/services/google_client.dart';
 import 'package:travel_planner/services/location_service.dart';
 import 'package:travel_planner/services/photo_service.dart';
+import 'package:travel_planner/services/route_client.dart';
 import 'package:travel_planner/services/update_installer.dart';
 import 'package:travel_planner/services/update_service.dart';
 import 'package:travel_planner/state/app_controller.dart';
@@ -22,6 +28,17 @@ class FakeLocation implements LocationService {
   final LatLng? value;
   @override
   Future<LatLng?> current() async => value;
+}
+
+class CountingLocation implements LocationService {
+  CountingLocation(this.value);
+  final LatLng? value;
+  int calls = 0;
+  @override
+  Future<LatLng?> current() async {
+    calls++;
+    return value;
+  }
 }
 
 class HangingLocation implements LocationService {
@@ -60,6 +77,18 @@ class FakePhotos implements PhotoService {
   Future<void> delete(String path) async => deleted.add(path);
 }
 
+class FakeFiles implements FileService {
+  List<PickedDoc> next = const [PickedDoc(name: 'Price.pdf', ext: 'pdf', size: 2048, path: '/files/1.pdf')];
+  final deleted = <String>[];
+  @override
+  Future<List<PickedDoc>> pick() async => next;
+  @override
+  Future<void> delete(String path) async => deleted.add(path);
+}
+
+AppController withFiles(FakeFiles files) =>
+    AppController(client: FakeClient(), location: FakeLocation(null), reachability: () async => false, files: files);
+
 class FakeClient extends GoogleClient {
   FakeClient() : super(key: 'K');
   Completer<void>? gate;
@@ -89,6 +118,19 @@ Future<AppController> make({LatLng? loc = (30.0, 120.0), FakeClient? client}) as
   );
   await c.load();
   return c;
+}
+
+class FakeOrs implements RouteClient {
+  int routeCalls = 0;
+  @override
+  Future<List<List<(int, int)?>>> routeMatrix(List<LatLng> pts, TravelMode mode) async => [
+        for (final a in pts) [for (final b in pts) (((a.$1 - b.$1).abs() * 2000).round(), 7)]
+      ];
+  @override
+  Future<Leg> route(LatLng a, LatLng b, TravelMode mode) async {
+    routeCalls++;
+    return Leg(durationSec: 90, distanceM: 1500, polyline: [a, b]);
+  }
 }
 
 Place p(String id, double lat) => Place(id: id, name: id, lat: lat, lng: 120.0);
@@ -303,10 +345,179 @@ void main() {
     expect(photos.deleted, ['/photos/1.jpg']);
   });
 
+  test('yer ekranından belge: kütüphaneye eklenir ve yere bağlanır; kalıcı', () async {
+    final files = FakeFiles();
+    final c = withFiles(files);
+    await c.load();
+    await c.addPlace(p('A', 30.9));
+    await c.library.importDocs(linkTo: 'A');
+    expect(c.library.docsFor('A').single.originalFileName, 'Price.pdf');
+    final c2 = withFiles(files);
+    await c2.load();
+    expect(c2.library.docsFor('A').single.title, 'Price');
+    expect(files.deleted, isEmpty);
+  });
+
+  test('kütüphane değişince AppController dinleyicileri haberdar olur', () async {
+    final c = withFiles(FakeFiles());
+    await c.load();
+    var n = 0;
+    c.addListener(() => n++);
+    await c.library.importDocs();
+    expect(n, greaterThan(0));
+  });
+
+  test('yer silinip geri alınırsa bağlantı kalır; silinmiş kalırsa açılışta bağlantı gider, belge kalır', () async {
+    final files = FakeFiles();
+    final c = withFiles(files);
+    await c.load();
+    await c.addPlace(p('A', 30.9));
+    final d = (await c.library.importDocs(linkTo: 'A')).single;
+    final place = c.placeById('A')!;
+    await c.removePlace('A');
+    await c.restorePlace(place, 0);
+    expect(c.library.docsFor('A'), hasLength(1));
+    await c.removePlace('A');
+    final c2 = withFiles(files);
+    await c2.load();
+    expect(c2.library.links, isEmpty);
+    expect(c2.library.byId(d.id), isNotNull);
+    expect(files.deleted, isEmpty);
+  });
+
+  test('hepsini sil: yer bağlantıları gider, kütüphane belgeleri kalır', () async {
+    final files = FakeFiles();
+    final c = withFiles(files);
+    await c.load();
+    await c.addPlace(p('A', 30.9));
+    await c.library.importDocs(linkTo: 'A');
+    await c.clearPlaces();
+    expect(c.library.links, isEmpty);
+    expect(c.library.docs, hasLength(1));
+    expect(files.deleted, isEmpty);
+  });
+
+  test('soru-cevap: atamalar silinen yerle gider (açılışta / hepsini sil), ziyaretler kalır; dinleyici haberdar',
+      () async {
+    final c = withFiles(FakeFiles());
+    await c.load();
+    await c.addPlace(p('A', 30.9));
+    await c.addPlace(p('B', 31.0));
+    var n = 0;
+    c.addListener(() => n++);
+    final q = (await c.qa.createTemplate(title: 'MOQ?', type: AnswerType.number))!;
+    expect(n, greaterThan(0));
+    await c.qa.assign('A', [q.id]);
+    await c.qa.assign('B', [q.id]);
+    final v = await c.qa.startVisit('A', 'A');
+    await c.removePlace('A');
+    final c2 = withFiles(FakeFiles());
+    await c2.load();
+    expect(c2.qa.questionsFor('A'), isEmpty);
+    expect(c2.qa.questionsFor('B'), hasLength(1));
+    expect(c2.qa.visitById(v.id), isNotNull);
+    await c2.clearPlaces();
+    expect(c2.qa.questionsFor('B'), isEmpty);
+  });
+
+  test('bölge verisi yüklenir; hata olursa null kalır, çökmez', () async {
+    const r = ChinaRegions(outline: [], provinces: []);
+    final ok = AppController(
+        client: FakeClient(), location: FakeLocation(null), reachability: () async => false,
+        regionsLoader: () async => r);
+    await ok.loadRegions();
+    expect(ok.regions, same(r));
+    final bad = AppController(
+        client: FakeClient(), location: FakeLocation(null), reachability: () async => false,
+        regionsLoader: () async => throw const FormatException('bozuk'));
+    await bad.loadRegions();
+    expect(bad.regions, isNull);
+  });
+
   test('navigationUrl', () {
     expect(navigationUrl(p('A', 30.1), TravelMode.driving),
         'https://www.google.com/maps/dir/?api=1&destination=30.1,120.0&travelmode=driving');
     expect(navigationUrl(p('A', 30.1), TravelMode.walking), endsWith('travelmode=walking'));
+  });
+
+  test('bağlantı kontrolü: ilk deneme olmazsa bir kez daha denenir', () async {
+    var calls = 0;
+    var answers = [false, true];
+    final c = AppController(
+        location: FakeLocation(null),
+        apiKey: '',
+        reachability: () async => answers[calls++],
+        onlineRetryDelay: Duration.zero);
+    await c.checkOnline();
+    expect((calls, c.online), (2, true));
+    calls = 0;
+    answers = [false, false];
+    await c.checkOnline();
+    expect((calls, c.online), (2, false));
+    calls = 0;
+    answers = [true];
+    await c.checkOnline();
+    expect((calls, c.online), (1, true));
+  });
+
+  AppController updCtrl(FakeUpdates updates, String version, {bool online = true, FakeInstaller? installer}) =>
+      AppController(
+          client: FakeClient(),
+          location: FakeLocation(null),
+          reachability: () async => online,
+          onlineRetryDelay: Duration.zero,
+          updates: updates,
+          installer: installer ?? FakeInstaller(),
+          appVersion: () async => version);
+
+  test('açılışta yeni sürüm sorulur; «Soňrak» o sürümü bir daha sormaz; internetsiz sormaz', () async {
+    final updates = FakeUpdates();
+    final off = updCtrl(updates, '1.0.0', online: false);
+    await off.load();
+    await off.startupChecks();
+    expect(updates.seen, isEmpty);
+    expect(off.updatePrompt, isNull);
+
+    final c = updCtrl(updates, '1.0.0');
+    await c.load();
+    await c.startupChecks();
+    expect(c.updatePrompt?.version, '1.1.0');
+    await c.dismissUpdatePrompt();
+    expect(c.updatePrompt, isNull);
+    final again = updCtrl(updates, '1.0.0');
+    await again.load();
+    await again.startupChecks();
+    expect(again.updatePrompt, isNull);
+    expect(again.update?.status, UpdateStatus.available); // Sazlamalarda yine görünür
+  });
+
+  test('güncelleme kurulunca ilk açılışta değişiklik notu bir kez gösterilir', () async {
+    final updates = FakeUpdates();
+    final installer = FakeInstaller();
+    final old = updCtrl(updates, '1.0.0', installer: installer);
+    await old.load();
+    await old.startupChecks();
+    final done = old.installUpdate();
+    installer.ctrl!.add(1.0);
+    await installer.ctrl!.close();
+    await done;
+
+    // kurulum iptal edildi: hâlâ eski sürüm, not yok
+    final cancelled = updCtrl(updates, '1.0.0');
+    await cancelled.load();
+    await cancelled.startupChecks();
+    expect(cancelled.whatsNew, isNull);
+
+    final updated = updCtrl(updates, '1.1.0');
+    await updated.load();
+    await updated.startupChecks();
+    expect((updated.whatsNew?.version, updated.whatsNew?.notes), ('1.1.0', '## tk\n- Täze'));
+    await updated.dismissWhatsNew();
+    expect(updated.whatsNew, isNull);
+    final later = updCtrl(updates, '1.1.0');
+    await later.load();
+    await later.startupChecks();
+    expect(later.whatsNew, isNull);
   });
 
   test('güncelleme: kontrol, indirme ilerlemesi, çift basış, hata', () async {
@@ -348,4 +559,228 @@ void main() {
     expect(c.downloadProgress, isNull);
     expect(installer.urls.length, 2);
   });
+
+  group('gezi başlangıcı', () {
+    const can = (23.39, 113.30);
+
+    test('ilk açılışta kurulum gerekir; Soňrak bir daha sormaz', () async {
+      final c = await make();
+      expect(c.needsSetup, isTrue);
+      await c.skipSetup();
+      expect(c.needsSetup, isFalse);
+      final again = await make();
+      expect(again.needsSetup, isFalse);
+      expect(again.trip.arrival, isNull);
+    });
+
+    test('saveTrip kalıcı, planı siler; havalimanı WGS → GCJ', () async {
+      final c = await make();
+      await c.addPlace(p('H', 30.2));
+      await c.planRoute();
+      expect(c.plan, isNotNull);
+      final a = kAirports.firstWhere((a) => a.code == 'CAN');
+      final t = c.tripWithAirport(c.trip, a).copyWith(firstDestinationId: 'H');
+      final g = CoordTransform.wgs84ToGcj02(a.lat, a.lng);
+      expect(t.arrival, (g.lat, g.lng));
+      expect(t.arrivalCode, 'CAN');
+      expect(t.arrivalName, a.name);
+      await c.saveTrip(t);
+      expect(c.plan, isNull);
+      expect(c.needsSetup, isFalse);
+      final again = await make();
+      expect(again.trip.firstDestinationId, 'H');
+      expect(again.trip.arrivalCode, 'CAN');
+    });
+
+    test('ilk hedef gidilmediyse kart ve tahmini yol; gidildiyse kart yok', () async {
+      final c = AppController(location: FakeLocation(null), reachability: () async => false, apiKey: '');
+      await c.load();
+      await c.addPlace(p('H', 23.5));
+      await c.saveTrip(const TripSettings(arrival: can, arrivalName: 'Baiyun', firstDestinationId: 'H'));
+      expect(c.firstDestination?.id, 'H');
+      expect(c.arrivalLeg, isNotNull);
+      expect(c.arrivalLeg!.estimated, isTrue);
+      expect(c.arrivalNavigationUrl(),
+          'https://www.google.com/maps/dir/?api=1&origin=23.39,113.3&destination=23.5,120.0&travelmode=driving');
+      await c.toggleVisited('H');
+      expect(c.firstDestination, isNull);
+      expect(c.arrivalLeg, isNull);
+    });
+
+    test('anahtar varsa varış yolu Google ile', () async {
+      final c = await make();
+      await c.addPlace(p('H', 23.5));
+      await c.saveTrip(const TripSettings(arrival: can, firstDestinationId: 'H'));
+      expect(c.arrivalLeg!.estimated, isFalse);
+      expect(c.arrivalLeg!.durationSec, 60);
+    });
+
+    test('planRoute: konum yok → havalimanından, ilk hedef ilk durak', () async {
+      final c = await make(loc: null);
+      await c.addPlace(p('A', 23.4));
+      await c.addPlace(p('H', 30.9));
+      await c.saveTrip(const TripSettings(arrival: can, firstDestinationId: 'H'));
+      await c.planRoute();
+      expect(c.plan!.start, can);
+      expect(c.plan!.warnings, contains(PlanWarning.startAirport));
+      expect(c.plan!.days.first.stops.first.placeId, 'H');
+    });
+
+    test('konum açıklaması bir kez', () async {
+      final c = await make();
+      expect(c.locationExplained, isFalse);
+      await c.markLocationExplained();
+      expect((await make()).locationExplained, isTrue);
+    });
+  });
+
+  group('OpenRouteService', () {
+    test('Google anahtarı yok, ORS var: gerçek yol, noApiKey yok, harita yine OSM', () async {
+      final ors = FakeOrs();
+      final c = AppController(apiKey: '', orsClient: ors, location: FakeLocation((30.0, 120.0)),
+          reachability: () async => false);
+      await c.load();
+      expect(c.hasApiKey, isFalse);
+      expect(c.hasRoadRouting, isTrue);
+      await c.addPlace(p('A', 30.2));
+      await c.planRoute();
+      final leg = c.plan!.days.first.stops.first.legFromPrev;
+      expect(leg.estimated, isFalse);
+      expect(leg.durationSec, 90);
+      expect(c.plan!.warnings, isNot(contains(PlanWarning.noApiKey)));
+    });
+
+    test('ORS ile varış yolu', () async {
+      final c = AppController(apiKey: '', orsClient: FakeOrs(), location: FakeLocation(null),
+          reachability: () async => false);
+      await c.load();
+      await c.addPlace(p('H', 23.5));
+      await c.saveTrip(const TripSettings(arrival: (23.39, 113.30), firstDestinationId: 'H'));
+      expect(c.arrivalLeg!.estimated, isFalse);
+      expect(c.arrivalLeg!.distanceM, 1500);
+    });
+
+    test('ikisi de yok: tahmin, noApiKey', () async {
+      final c = AppController(apiKey: '', orsKey: '', location: FakeLocation((30.0, 120.0)),
+          reachability: () async => false);
+      await c.load();
+      expect(c.hasRoadRouting, isFalse);
+      await c.addPlace(p('A', 30.2));
+      await c.planRoute();
+      expect(c.plan!.days.first.stops.first.legFromPrev.estimated, isTrue);
+      expect(c.plan!.warnings, contains(PlanWarning.noApiKey));
+    });
+  });
+
+  test('rota başlangıcı gerçek Çin sınırına göre: sınır dışındaki konum yerine havalimanı', () async {
+    // Yalnızca 29..31 / 119..121 karesi «Çin» (WGS).
+    const r = ChinaRegions(outline: [
+      [(29.0, 119.0), (29.0, 121.0), (31.0, 121.0), (31.0, 119.0), (29.0, 119.0)]
+    ], provinces: []);
+    final c = AppController(client: FakeClient(), location: FakeLocation((40.0, 116.0)),
+        reachability: () async => false, regionsLoader: () async => r);
+    await c.load();
+    await c.loadRegions();
+    await c.addPlace(p('A', 30.2));
+    await c.saveTrip(const TripSettings(arrival: (30.0, 120.0)));
+    await c.planRoute();
+    expect(c.plan!.start, (30.0, 120.0));
+    expect(c.plan!.warnings, contains(PlanWarning.startAirport));
+  });
+
+  test('placesInProvince: yerler (GCJ-02) WGS-84 eyalet sınırına göre sayılır', () async {
+    const r = ChinaRegions(outline: [], provinces: [
+      Province(name: 'Zhejiang', label: (30.0, 120.0), area: 1, rings: [
+        [(29.0, 119.0), (29.0, 121.0), (31.0, 121.0), (31.0, 119.0), (29.0, 119.0)]
+      ]),
+    ]);
+    final c = AppController(
+        client: FakeClient(), location: FakeLocation(null), reachability: () async => false, regionsLoader: () async => r);
+    await c.load();
+    await c.loadRegions();
+    await c.addPlace(p('A', 30.2));
+    await c.addPlace(const Place(id: 'X', name: 'X', lat: 40.0, lng: 116.0));
+    expect(c.placesInProvince('Zhejiang').map((p) => p.id), ['A']);
+    expect(c.placesInProvince('Yok'), isEmpty);
+  });
+
+  test('locateMe: telefonun konumu saklanır', () async {
+    final c = AppController(client: FakeClient(), location: FakeLocation((30.0, 120.0)), reachability: () async => false);
+    await c.load();
+    expect(c.myLocation, isNull);
+    expect(await c.locateMe(), (30.0, 120.0));
+    expect(c.myLocation, (30.0, 120.0));
+  });
+
+  group('elle başlangıç', () {
+    test('seçilince konum istenmez, rota oradan başlar; kalıcı; GPS ile geri döner', () async {
+      final loc = CountingLocation((30.0, 120.0));
+      final c = AppController(client: FakeClient(), location: loc, reachability: () async => false);
+      await c.load();
+      await c.addPlace(p('A', 30.2));
+      await c.addPlace(p('B', 30.6));
+      await c.planRoute();
+      expect(loc.calls, 1);
+      await c.setManualStart((30.5, 120.0), 'Ofis');
+      expect(c.plan, isNull); // başlangıç değişti
+      await c.planRoute();
+      expect(loc.calls, 1); // konum istenmedi
+      expect(c.plan!.start, (30.5, 120.0));
+      expect(c.plan!.warnings, isNot(contains(PlanWarning.noLocation)));
+      expect(c.plan!.warnings, isNot(contains(PlanWarning.startAirport)));
+      final again = AppController(client: FakeClient(), location: loc, reachability: () async => false);
+      await again.load();
+      expect(again.trip.manualStart, (30.5, 120.0));
+      expect(again.trip.manualStartName, 'Ofis');
+      await c.clearManualStart();
+      await c.planRoute();
+      expect(loc.calls, 2);
+      expect(c.plan!.start, (30.0, 120.0));
+    });
+
+    test('listeden başlangıç seçilen yer durak olarak tekrar gelmez', () async {
+      final c = AppController(client: FakeClient(), location: FakeLocation(null), reachability: () async => false);
+      await c.load();
+      await c.addPlace(p('A', 30.2));
+      await c.addPlace(p('B', 30.6));
+      await c.setManualStart((30.6, 120.0), 'B');
+      await c.planRoute();
+      final ids = [for (final d in c.plan!.days) for (final s in d.stops) s.placeId];
+      expect(ids, ['A']);
+    });
+
+    test('elle başlangıç Çin dışında olsa da kullanılır (kullanıcı seçti)', () async {
+      final c = AppController(client: FakeClient(), location: FakeLocation(null), reachability: () async => false);
+      await c.load();
+      await c.addPlace(p('A', 30.2));
+      await c.setManualStart((37.95, 58.38), 'Aşgabat');
+      await c.planRoute();
+      expect(c.plan!.start, (37.95, 58.38));
+    });
+  });
+
+  test('Google havalimanı araması: sorguya airport eklenir (yoksa); anahtarsız boş', () async {
+    final client = RecordingClient();
+    final c = AppController(client: client, location: FakeLocation(null), reachability: () async => false);
+    await c.load();
+    final r = await c.searchAirportsOnline('Yiwu');
+    expect(client.queries.last, 'Yiwu airport');
+    expect(r.single.name, 'Yiwu');
+    await c.searchAirportsOnline('Baiyun Airport');
+    expect(client.queries.last, 'Baiyun Airport');
+    await c.searchAirportsOnline('义乌机场');
+    expect(client.queries.last, '义乌机场');
+    final none = AppController(apiKey: '', location: FakeLocation(null), reachability: () async => false);
+    await none.load();
+    expect(await none.searchAirportsOnline('Yiwu'), isEmpty);
+  });
+}
+
+class RecordingClient extends FakeClient {
+  final queries = <String>[];
+  @override
+  Future<List<PlaceCandidate>> searchText(String q) async {
+    queries.add(q);
+    return super.searchText(q);
+  }
 }

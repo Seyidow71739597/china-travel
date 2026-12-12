@@ -6,13 +6,16 @@ import 'package:http/http.dart' as http;
 import '../models/leg.dart';
 import '../models/travel_mode.dart';
 import 'polyline.dart';
+import 'route_client.dart';
 
-class GoogleException implements Exception {
+class GoogleException implements RouteException {
   final int status;
   final String code;
   GoogleException(this.status, [this.code = '']);
 
+  @override
   bool get isQuota => status == 429 || code == 'RESOURCE_EXHAUSTED';
+  @override
   bool get isKey =>
       status == 403 || code == 'PERMISSION_DENIED' || code.contains('API_KEY_INVALID');
 
@@ -29,7 +32,7 @@ class PlaceCandidate {
 }
 
 /// Google Places (New) ve Routes REST çağrıları. Koordinatlar Çin'de GCJ-02 kabul edilir.
-class GoogleClient {
+class GoogleClient implements RouteClient {
   GoogleClient({required this.key, this.languageCode, http.Client? http})
       : _http = http ?? _defaultClient();
 
@@ -64,6 +67,7 @@ class GoogleClient {
   }
 
   /// Tüm çiftlerin (saniye, metre) matrisi; yol yoksa null. En fazla 25 nokta.
+  @override
   Future<List<List<(int, int)?>>> routeMatrix(List<LatLng> pts, TravelMode mode) async {
     final wps = [for (final p in pts) {'waypoint': _wp(p)}];
     final j = await _post(
@@ -81,6 +85,7 @@ class GoogleClient {
     return out;
   }
 
+  @override
   Future<Leg> route(LatLng a, LatLng b, TravelMode mode) async {
     final j = await _post(
       'https://routes.googleapis.com/directions/v2:computeRoutes',

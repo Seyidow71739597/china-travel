@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
-import 'home/home_screen.dart';
+import 'main_shell.dart';
 import 'splash/splash_gate.dart';
 import 'theme.dart';
 
@@ -23,17 +23,22 @@ class TravelApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       locale: Locale(c.localeCode),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        _FallbackMaterialDelegate(),
-        _FallbackCupertinoDelegate(),
-        _FallbackWidgetsDelegate(),
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
       theme: buildTheme(),
-      home: ready == null ? const HomeScreen() : SplashGate(ready: ready!, child: const HomeScreen()),
+      home: ready == null
+          ? const MainShell()
+          : SplashGate(ready: ready!, child: const MainShell(promptSetup: true)),
     );
   }
 }
+
+/// Uygulamanın çevirileri (testler de kullanır).
+const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
+  AppLocalizations.delegate,
+  _FallbackMaterialDelegate(),
+  _FallbackCupertinoDelegate(),
+  _FallbackWidgetsDelegate(),
+];
 
 // Flutter'ın Material/Cupertino çevirilerinde Türkmence yok: tk için Rusça kullanılır.
 Locale _base(Locale l) => l.languageCode == 'tk' ? const Locale('ru') : l;

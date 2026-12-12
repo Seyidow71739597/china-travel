@@ -13,18 +13,36 @@ import '../theme.dart';
 import 'category_picker.dart';
 
 /// Görseldeki «Activity Type» ekranı gibi: arama, link/koordinat, ad, kategori.
-/// [at] verilirse (haritada basılı tutma) nokta hazır gelir.
-Future<void> showAddPlace(BuildContext context, {LatLng? at}) => showModalBottomSheet<void>(
+/// [at] verilirse (haritada basılı tutma) nokta hazır gelir. Eklenen yerin id'sini döndürür.
+Future<String?> showAddPlace(BuildContext context,
+        {LatLng? at, PlaceCategory category = PlaceCategory.other}) =>
+    showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: false,
       useSafeArea: true,
-      builder: (_) => FractionallySizedBox(heightFactor: 0.94, child: _AddPlace(at: at)),
+      builder: (_) => FractionallySizedBox(heightFactor: 0.94, child: _AddPlace(at: at, category: category)),
     );
 
+/// «Bu koordinatlar nireden?» sorusu; kapatılırsa null.
+Future<CoordSystem?> askCoordSystem(BuildContext context) {
+  final l = AppLocalizations.of(context)!;
+  return showDialog<CoordSystem>(
+    context: context,
+    builder: (ctx) => SimpleDialog(
+      title: Text(l.coordSystemQuestion),
+      children: [
+        SimpleDialogOption(onPressed: () => Navigator.pop(ctx, CoordSystem.gcj02), child: Text(l.coordGcj)),
+        SimpleDialogOption(onPressed: () => Navigator.pop(ctx, CoordSystem.wgs84), child: Text(l.coordWgs)),
+      ],
+    ),
+  );
+}
+
 class _AddPlace extends StatefulWidget {
-  const _AddPlace({this.at});
+  const _AddPlace({this.at, required this.category});
   final LatLng? at;
+  final PlaceCategory category;
 
   @override
   State<_AddPlace> createState() => _AddPlaceState();
@@ -38,7 +56,7 @@ class _AddPlaceState extends State<_AddPlace> {
   List<PlaceCandidate>? _results;
   bool _busy = false;
   Place? _picked;
-  PlaceCategory _category = PlaceCategory.other;
+  late PlaceCategory _category = widget.category;
 
   @override
   void initState() {
@@ -85,18 +103,7 @@ class _AddPlaceState extends State<_AddPlace> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (loc != null && loc.systemIsGuess) {
-      final sys = await showDialog<CoordSystem>(
-        context: context,
-        builder: (ctx) => SimpleDialog(
-          title: Text(l.coordSystemQuestion),
-          children: [
-            SimpleDialogOption(
-                onPressed: () => Navigator.pop(ctx, CoordSystem.gcj02), child: Text(l.coordGcj)),
-            SimpleDialogOption(
-                onPressed: () => Navigator.pop(ctx, CoordSystem.wgs84), child: Text(l.coordWgs)),
-          ],
-        ),
-      );
+      final sys = await askCoordSystem(context);
       if (sys == null) return;
       loc = loc.withSystem(sys);
     }
@@ -117,7 +124,7 @@ class _AddPlaceState extends State<_AddPlace> {
     await context
         .read<AppController>()
         .addPlace(p.copyWith(name: name, category: _category, website: _website.text.trim()));
-    if (mounted) Navigator.pop(context);
+    if (mounted) Navigator.pop(context, p.id);
   }
 
   @override

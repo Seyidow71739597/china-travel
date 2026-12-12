@@ -5,6 +5,7 @@ import 'package:travel_planner/models/category.dart';
 import 'package:travel_planner/models/leg.dart';
 import 'package:travel_planner/models/plan.dart';
 import 'package:travel_planner/models/plan_codes.dart';
+import 'package:travel_planner/models/qa.dart';
 import 'package:travel_planner/ui/labels.dart';
 
 void main() {
@@ -45,6 +46,8 @@ void main() {
     expect(colors.length, PlaceCategory.values.length);
     expect(categoryLabel(tk, PlaceCategory.factory), 'Fabrik');
     expect(categoryLabel(ru, PlaceCategory.bazaar), 'Рынок');
+    expect(categoryLabel(tk, PlaceCategory.hotel), 'Myhmanhana');
+    expect(categoryLabel(ru, PlaceCategory.hotel), 'Гостиница');
     for (final w in PlanWarning.values) {
       expect(warningLabel(tk, w), isNotEmpty);
     }
@@ -52,5 +55,42 @@ void main() {
     for (final e in AppError.values) {
       expect(errorLabel(ru, e), isNotEmpty);
     }
+  });
+
+  test('soru türü ve önceliğin etiketi tk/ru', () {
+    expect(answerTypeLabel(tk, AnswerType.yesNo), 'Hawa / Ýok');
+    expect(answerTypeLabel(ru, AnswerType.multiChoice), 'Несколько вариантов');
+    expect(priorityLabel(tk, QuestionPriority.high), 'Ýokary');
+    for (final l in [tk, ru]) {
+      for (final t in AnswerType.values) {
+        expect(answerTypeLabel(l, t), isNotEmpty);
+      }
+      for (final s in VisitStatus.values) {
+        expect(visitStatusLabel(l, s), isNotEmpty);
+      }
+      for (final p in QuestionPriority.values) {
+        expect(priorityLabel(l, p), isNotEmpty);
+      }
+    }
+  });
+
+  test('cevap metni: her tür, degişli däl, cevapsız', () {
+    VisitQuestion q(AnswerType t, QuestionAnswer a) => VisitQuestion(
+        id: 'q',
+        title: 'T',
+        type: t,
+        options: const [ChoiceOption('o1', 'Nagt'), ChoiceOption('o2', 'Kart')],
+        answer: a);
+    expect(answerText(tk, q(AnswerType.yesNo, const QuestionAnswer(value: YesNoValue(YesNo.yes)))), 'Hawa');
+    expect(answerText(ru, q(AnswerType.yesNo, const QuestionAnswer(value: YesNoValue(YesNo.no)))), 'Нет');
+    expect(answerText(tk, q(AnswerType.shortText, const QuestionAnswer(value: TextValue('ABC')))), 'ABC');
+    expect(answerText(tk, q(AnswerType.number, const QuestionAnswer(value: NumberValue(1200, 'PCS')))), '1200 PCS');
+    expect(answerText(tk, q(AnswerType.number, const QuestionAnswer(value: NumberValue(2.5)))), '2.5');
+    expect(answerText(tk, q(AnswerType.singleChoice, const QuestionAnswer(value: ChoiceValue('o2')))), 'Kart');
+    expect(answerText(tk, q(AnswerType.multiChoice, const QuestionAnswer(value: MultiChoiceValue(['o1', 'o2'])))),
+        'Nagt, Kart');
+    expect(answerText(tk, q(AnswerType.date, QuestionAnswer(value: DateValue(DateTime(2027, 1, 5))))), '05.01.2027');
+    expect(answerText(tk, q(AnswerType.shortText, const QuestionAnswer(notApplicable: true))), 'Degişli däl');
+    expect(answerText(tk, q(AnswerType.shortText, const QuestionAnswer())), '—');
   });
 }

@@ -1,0 +1,9 @@
+00:00 +0: loading C:/Users/User/Desktop/TravelProjectMobil/test/panels_test.dart
+00:00 +0: şehirlerarası panel: önerilen rozet, tren yoksa uyarı, 4 bilet linki
+00:01 +1: durak detayı: + düğmesi ziyaret süresini 15 dk artırır ve planı siler
+00:02 +2: düz koordinat yapıştırınca sistem sorulur, WGS-84 seçimi dönüştürür
+00:03 +3: anahtarsız: arama sekmesinde açıklama gösterilir
+00:04 +4: Ayarlar: Türkmençe seçilince dil tk olur
+00:04 +5: çekmece: Rusça "пекин" ile şehir eklenir
+00:05 +6: plan ayarları: anahtarsız hesapla → noApiKey uyarısı görünür
+00:06 +7: All tests passed!

@@ -3,9 +3,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/library.dart';
 import '../../services/update_service.dart';
 import '../../state/app_controller.dart';
+import '../files/doc_badge.dart';
+import '../files/file_format.dart';
+import '../setup/trip_setup_screen.dart';
+import '../qa/qa_widgets.dart';
 import '../theme.dart';
+import 'transfer_screen.dart';
 
 /// Dil, güncelleme, deneme yerleri ve hepsini silme.
 class SettingsScreen extends StatelessWidget {
@@ -30,6 +36,35 @@ class SettingsScreen extends StatelessWidget {
           selected: {c.localeCode},
           onSelectionChanged: (v) => c.setLocale(v.first),
         ),
+        const SizedBox(height: 24),
+        Card(
+          margin: EdgeInsets.zero,
+          child: ListTile(
+            key: const ValueKey('trip-start'),
+            leading: const Icon(LucideIcons.planeLanding, color: kBlue),
+            title: Text(l.tripStart),
+            subtitle: Text(c.trip.arrival == null ? l.notChosen : c.trip.arrivalName),
+            trailing: const Icon(LucideIcons.chevronRight),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => const TripSetupScreen())),
+          ),
+        ),
+        if (c.transfer.supported) ...[
+          const SizedBox(height: 12),
+          Card(
+            margin: EdgeInsets.zero,
+            child: ListTile(
+              key: const ValueKey('settings-transfer'),
+              leading: const Icon(LucideIcons.arrowRightLeft, color: kBlue),
+              title: Text(l.trTitle),
+              subtitle: Text(l.trCardHint),
+              trailing: const Icon(LucideIcons.chevronRight),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TransferScreen())),
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+        const _StorageCard(),
         const SizedBox(height: 24),
         const _UpdateCard(),
         const SizedBox(height: 32),
@@ -135,6 +170,108 @@ class _UpdateCard extends StatelessWidget {
               Text(l.downloadError, style: const TextStyle(color: Color(0xFFB91C1C))),
             ],
           ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// Kitaphana depolama bilgisi: sayı, eýelän ýeri, türlere göre, bulunamayan dosyalar.
+class _StorageCard extends StatefulWidget {
+  const _StorageCard();
+
+  @override
+  State<_StorageCard> createState() => _StorageCardState();
+}
+
+class _StorageCardState extends State<_StorageCard> {
+  Future<List<String>>? _missing;
+  int _checkedCount = -1;
+  late Future<VideoStorage> _videos = context.read<AppController>().videoStorage();
+
+  Future<void> _clean(int n) async {
+    final l = AppLocalizations.of(context)!;
+    final app = context.read<AppController>();
+    if (!await confirmQaDelete(context, l.storageCleanConfirm(n))) return;
+    final done = await app.cleanUnusedVideos();
+    if (!mounted) return;
+    final next = app.videoStorage();
+    setState(() {
+      _videos = next;
+    });
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(done == null ? l.storageCleanRefused : l.storageCleaned(done))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final lib = context.watch<AppController>().library;
+    final st = lib.stats;
+    if (_checkedCount != st.count) {
+      _checkedCount = st.count;
+      _missing = lib.missingFiles();
+    }
+    final text = Theme.of(context).textTheme;
+    Widget row(String label, String value, {Widget? leading}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            if (leading != null) ...[leading, const SizedBox(width: 10)],
+            Expanded(child: Text(label, style: text.bodyMedium)),
+            Text(value, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          ]),
+        );
+    return Card(
+      key: const ValueKey('storage-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(LucideIcons.hardDrive, color: kBlue, size: 20),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l.storageTitle, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+          ]),
+          const SizedBox(height: 8),
+          row(l.storageCount, '${st.count}'),
+          row(l.storageUsed, formatSize(st.bytes)),
+          const Divider(height: 20),
+          for (final k in DocKind.values)
+            row(docKindLabel(k), '${st.byKind[k] ?? 0}', leading: DocBadge(kind: k, size: 24)),
+          const Divider(height: 20),
+          FutureBuilder<VideoStorage>(
+            future: _videos,
+            builder: (context, snap) {
+              final v = snap.data;
+              if (v == null) return const SizedBox.shrink();
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                row(l.storageVideos, l.storageVideoUsed(v.count, formatSize(v.bytes)),
+                    leading: const Icon(LucideIcons.film, color: kBlue, size: 22)),
+                if (v.unusedCount > 0) ...[
+                  Text(l.storageUnused(v.unusedCount, formatSize(v.unusedBytes)),
+                      style: text.bodySmall?.copyWith(color: kGrey)),
+                  TextButton.icon(
+                    key: const ValueKey('storage-clean'),
+                    onPressed: () => _clean(v.unusedCount),
+                    icon: const Icon(LucideIcons.trash2, size: 18),
+                    label: Text(l.storageClean),
+                  ),
+                ],
+              ]);
+            },
+          ),
+          FutureBuilder<List<String>>(
+            future: _missing,
+            builder: (context, snap) {
+              final n = snap.data?.length ?? 0;
+              if (n == 0) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(l.storageMissing(n),
+                    key: const ValueKey('storage-missing'), style: const TextStyle(color: Color(0xFFB45309))),
+              );
+            },
+          ),
         ]),
       ),
     );

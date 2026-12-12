@@ -13,7 +13,7 @@
       }
     }
   },
-  "mapNormal": "Обычная",
+  "mapNormal": "Карта",
   "mapSatellite": "Спутник",
   "addPlace": "Добавить место",
   "planRoute": "Рассчитать маршрут",
@@ -86,14 +86,14 @@
       }
     }
   },
-  "warnNoApiKey": "Нет ключа Google: время примерное",
+  "warnNoApiKey": "Нет ключа маршрутов: время примерное",
   "warnQuota": "Лимит Google исчерпан: время примерное",
   "warnConnection": "Нет связи с Google: время примерное",
   "warnApiError": "Ошибка Google: часть времени примерная",
   "warnNoLocation": "Местоположение не найдено: начали с первого места",
   "warnFarFromStart": "Вы не в Китае: начали с первого места",
   "addSamplePlaces": "Добавить тестовые места",
-  "errInvalidKey": "Ключ Google не подходит",
+  "errInvalidKey": "Ключ не подходит",
   "errQuota": "Лимит Google исчерпан",
   "errNetwork": "Нет связи",
   "errNoPlaces": "Сначала добавьте места",
@@ -182,5 +182,1161 @@
         "type": "String"
       }
     }
-  }
+  },
+  "documents": "Документы",
+  "addFile": "Добавить файл",
+  "files": "Файлы",
+  "filesEmpty": "Файлов нет",
+  "filterAll": "Все",
+  "deleteFileConfirm": "Удалить файл «{name}»?",
+  "@deleteFileConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileOpenError": "Не удалось открыть файл",
+  "filePassword": "Файл защищён паролем",
+  "password": "Пароль",
+  "wrongPassword": "Неверный пароль",
+  "open": "Открыть",
+  "search": "Поиск",
+  "loading": "Загрузка…",
+  "catHotel": "Гостиница",
+  "showAddress": "Показать адрес",
+  "copyAddress": "Копировать адрес",
+  "copyCoords": "Копировать координаты",
+  "copied": "Скопировано",
+  "phone": "Телефон",
+  "nameEn": "Название (англ.)",
+  "nameZh": "Название (кит.)",
+  "addressEn": "Адрес (англ.)",
+  "addressZh": "Адрес (кит.)",
+  "namesAndAddresses": "Названия и адреса",
+  "tripStart": "Начало поездки",
+  "departure": "Вылет",
+  "ashgabatAirport": "Международный аэропорт Ашхабада",
+  "arrivalQuestion": "В какой аэропорт Китая вы прилетаете?",
+  "airportSearchHint": "Название, город или код (CAN)",
+  "addByCoords": "Добавить по координатам",
+  "airportName": "Название аэропорта",
+  "firstQuestion": "Куда поедете сначала?",
+  "firstFromList": "Из списка",
+  "firstNewPlace": "Новая гостиница или место",
+  "firstOnMap": "Выбрать на карте",
+  "pickOnMapHint": "Нажмите на карту и удерживайте",
+  "later": "Позже",
+  "showOnMap": "Показать на карте",
+  "reasonFirstDestination": "Ваше первое место назначения",
+  "warnStartAirport": "Местоположение неизвестно: начали с аэропорта",
+  "locationWhyTitle": "Ваше местоположение",
+  "locationWhy": "Местоположение нужно только чтобы строить маршрут от того места, где вы сейчас. Оно никуда не отправляется.",
+  "continueBtn": "Продолжить",
+  "noPlacesYet": "Пока нет мест",
+  "notChosen": "Не выбрано",
+  "placeDetails": "Подробнее",
+  "showWholeRoute": "Весь маршрут",
+  "close": "Закрыть",
+  "startChange": "Изменить начало",
+  "startTitle": "Откуда начать маршрут?",
+  "startFromGps": "Местоположение телефона",
+  "chosenStart": "Выбранная точка",
+  "searchGoogle": "Искать в Google",
+  "addFromLibrary": "Выбрать из библиотеки",
+  "unlinkFile": "Отвязать от места",
+  "library": "Библиотека",
+  "mapTab": "Карта",
+  "addDocument": "Добавить документ",
+  "librarySearchHint": "Поиск документов",
+  "contentCategories": "Категории",
+  "recentlyAdded": "Недавно добавленные",
+  "recentlyOpened": "Недавно открытые",
+  "favorites": "Избранное",
+  "allDocuments": "Все документы",
+  "gridView": "Сеткой",
+  "listView": "Списком",
+  "sortBy": "Сортировка",
+  "sortName": "По названию",
+  "sortAdded": "По дате добавления",
+  "sortOpened": "Недавно открытые",
+  "sortSize": "По размеру",
+  "sortCategory": "По категории",
+  "filterRecent": "За 7 дней",
+  "libraryEmpty": "Библиотека пуста. Начните с «Добавить документ»",
+  "catCompany": "Профили компаний",
+  "catCatalog": "Каталоги продукции",
+  "catPrices": "Прайс-листы и предложения",
+  "catContracts": "Договоры и соглашения",
+  "catTechnical": "Техническая документация",
+  "catFinancial": "Финансовые документы",
+  "catTravel": "Документы для поездки",
+  "manageCategories": "Управление категориями",
+  "newCategory": "Новая категория",
+  "categoryName": "Название категории",
+  "rename": "Переименовать",
+  "deleteCategoryConfirm": "Удалить категорию «{name}»? Документы перейдут в «Другое».",
+  "@deleteCategoryConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openDocument": "Открыть документ",
+  "editInfo": "Изменить информацию",
+  "addFavorite": "В избранное",
+  "removeFavorite": "Убрать из избранного",
+  "linkToPlace": "Привязать к месту",
+  "deleteDocument": "Удалить документ",
+  "deleteDocConfirm": "Удалить «{name}» из библиотеки навсегда? Все привязки к местам тоже будут удалены.",
+  "@deleteDocConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldTitle": "Название",
+  "fieldDescription": "Описание",
+  "fieldTags": "Теги (через запятую)",
+  "fieldCategory": "Категория",
+  "fieldFormat": "Формат",
+  "fieldSize": "Размер",
+  "fieldAdded": "Дата добавления",
+  "fieldFileName": "Имя файла",
+  "linkedPlaces": "Связанные места",
+  "noLinkedPlaces": "Не привязан к местам",
+  "noPlacesToLink": "Нет мест для привязки",
+  "lastOpenedOn": "Открыт: {date}",
+  "@lastOpenedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tags": "Теги",
+  "continuePage": "Продолжить: стр. {n}",
+  "@continuePage": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "continueSlide": "Продолжить: слайд {n}",
+  "@continueSlide": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "storageTitle": "Хранилище документов",
+  "storageCount": "Документов",
+  "storageUsed": "Занято",
+  "storageMissing": "Файлы не найдены: {n}",
+  "@storageMissing": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "regionPlaces": "Сохранённых мест: {n}",
+  "@regionPlaces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "regionNoPlaces": "В этой провинции нет сохранённых мест",
+  "showPlaces": "Показать места",
+  "hidePlaces": "Скрыть места",
+  "myLocationBtn": "Моё местоположение",
+  "wholeChina": "Весь Китай",
+  "compassNorth": "Повернуть на север",
+  "locationUnavailable": "Не удалось определить местоположение",
+  "mapSearchHint": "Провинция, город или место",
+  "hitPlace": "Сохранённое место",
+  "hitProvince": "Провинция",
+  "hitCity": "Город",
+  "sheetSummary": "Осталось {remaining} · посещено {visited}",
+  "@sheetSummary": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "visited": {
+        "type": "int"
+      }
+    }
+  },
+  "routeTotal": "Маршрут: {text}",
+  "@routeTotal": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "qaTab": "Вопросы",
+  "qaSearchHint": "Поиск вопросов",
+  "qaAdd": "Добавить вопрос",
+  "qaEmpty": "Вопросов пока нет. Нажмите «Добавить вопрос» и напишите свой.",
+  "qaNoGroup": "Без группы",
+  "qaGroups": "Группы",
+  "qaManageGroups": "Управление группами",
+  "qaNewGroup": "Новая группа",
+  "qaEditGroup": "Изменить группу",
+  "qaGroupName": "Название группы",
+  "qaGroupsEmpty": "Групп пока нет",
+  "qaDescription": "Описание",
+  "qaDeleteGroupConfirm": "Удалить группу «{name}»? Вопросы останутся без группы.",
+  "@qaDeleteGroupConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "qaNewQuestion": "Новый вопрос",
+  "qaEditQuestion": "Изменить вопрос",
+  "qaQuestionTitle": "Вопрос",
+  "qaAnswerType": "Тип ответа",
+  "typeYesNo": "Да / Нет",
+  "typeShortText": "Короткий текст",
+  "typeLongText": "Длинный текст",
+  "typeNumber": "Число",
+  "typeSingleChoice": "Один вариант",
+  "typeMultiChoice": "Несколько вариантов",
+  "typeDate": "Дата",
+  "qaOptions": "Варианты",
+  "qaAddOption": "Добавить вариант",
+  "qaOptionN": "Вариант {n}",
+  "@qaOptionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "qaGroup": "Группа",
+  "qaTags": "Теги",
+  "qaTagsHint": "Через запятую: цена, образец",
+  "qaPriority": "Приоритет",
+  "prioNone": "Нет",
+  "prioLow": "Низкий",
+  "prioMedium": "Средний",
+  "prioHigh": "Высокий",
+  "qaRequired": "Обязательный",
+  "qaTitleRequired": "Введите вопрос",
+  "qaOptionsMin": "Нужно минимум 2 варианта",
+  "qaDuplicate": "Дублировать",
+  "qaEdit": "Изменить",
+  "qaDeleteQuestionConfirm": "Удалить вопрос? Он будет убран со всех мест; ответы прошлых визитов сохранятся.",
+  "qaUsedIn": "Мест: {n}",
+  "@qaUsedIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lqQuestions": "Вопросы этого места",
+  "lqEmpty": "К этому месту ещё не добавлены вопросы. Выберите из библиотеки или напишите новый.",
+  "lqPick": "Выбрать из библиотеки",
+  "lqPickAdd": "Добавить ({n})",
+  "@lqPickAdd": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lqPickEmpty": "В библиотеке нет вопросов для добавления",
+  "lqNewOnly": "Вопрос только для этого места",
+  "lqEditOnly": "Изменить только для этого места",
+  "lqRemove": "Убрать с этого места",
+  "lqOnlyHere": "Только здесь",
+  "lqStart": "Начать визит",
+  "lqPlan": "Запланировать",
+  "lqVisits": "Визиты",
+  "lqNoVisits": "Визитов пока нет",
+  "visitTitleLabel": "Название (необязательно)",
+  "visitDateLabel": "Дата",
+  "visitUntitled": "Визит",
+  "visitDeleteConfirm": "Удалить визит? Ответы и фото будут удалены; документы библиотеки останутся.",
+  "statusPlanned": "Запланирован",
+  "statusInProgress": "В процессе",
+  "statusCompleted": "Завершён",
+  "statusCancelled": "Отменён",
+  "placeQaSummary": "Вопросов: {q} · визитов: {v}",
+  "@placeQaSummary": {
+    "placeholders": {
+      "q": {
+        "type": "int"
+      },
+      "v": {
+        "type": "int"
+      }
+    }
+  },
+  "visitBegin": "Начать",
+  "visitComplete": "Завершить визит",
+  "visitCompleteConfirm": "Без ответа обязательных вопросов: {n}. Всё равно завершить?",
+  "@visitCompleteConfirm": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "visitCompleteAnyway": "Завершить",
+  "visitNotes": "Заметки по визиту",
+  "visitSaved": "Сохранено",
+  "visitRequiredLeft": "Осталось обязательных: {n}",
+  "@visitRequiredLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "visitNoQuestions": "В этом визите нет вопросов",
+  "visitStatus": "Статус",
+  "visitEdit": "Изменить визит",
+  "answerYes": "Да",
+  "answerNo": "Нет",
+  "answerNa": "Неприменимо",
+  "answerTextHint": "Ответ",
+  "answerUnit": "Единица",
+  "answerNumberInvalid": "Введите число",
+  "answerPickDate": "Выбрать дату",
+  "answerNote": "Заметка",
+  "followUp": "Требует уточнения",
+  "followUpDate": "Срок",
+  "followUpNote": "Что сделать",
+  "followUpDone": "Выполнено",
+  "attachDoc": "Прикрепить документ",
+  "attachNewDoc": "Добавить новый документ",
+  "docMissing": "Документ не найден",
+  "removeAttachment": "Убрать",
+  "qaTabFollowUps": "Ожидающие",
+  "qaVisitSearchHint": "Поиск по ответам, заметкам, местам",
+  "qaNoFollowUps": "Нет ожидающих задач",
+  "sumAnswered": "Отвечено: {n}",
+  "@sumAnswered": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumNa": "Неприменимо: {n}",
+  "@sumNa": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumUnanswered": "Без ответа: {n}",
+  "@sumUnanswered": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumFollowUps": "Уточнить: {n}",
+  "@sumFollowUps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumPhotos": "Фото: {n}",
+  "@sumPhotos": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumDocs": "Документы: {n}",
+  "@sumDocs": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "compareTitle": "Сравнить",
+  "comparePick": "С каким визитом сравнить?",
+  "compareNoOther": "Других визитов в этом месте нет",
+  "compareChanged": "Изменилось",
+  "visitLocked": "Визит закрыт: чтобы изменить ответы, откройте его снова",
+  "visitReopen": "Открыть снова",
+  "qaArchive": "Архив",
+  "qaArchiveEmpty": "В архиве нет вопросов",
+  "qaRestore": "Восстановить",
+  "compareSamePlace": "Это место",
+  "compareOtherPlaces": "Другие места",
+  "whatsNewTitle": "Обновлено до {v}: что нового",
+  "@whatsNewTitle": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Обновить",
+  "procTab": "Закупки",
+  "procAddProject": "Добавить проект",
+  "procNewProject": "Новый проект",
+  "procEditProject": "Изменить проект",
+  "procEmpty": "Проектов пока нет. Нажмите «Добавить проект»",
+  "procArchivedEmpty": "В архиве нет проектов",
+  "procActive": "Активные",
+  "procName": "Название проекта",
+  "procRef": "Номер проекта",
+  "procDescription": "Описание",
+  "procDeadline": "Срок",
+  "procNoDeadline": "Без срока",
+  "procCreated": "Создан: {d}",
+  "@procCreated": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "procStatus": "Статус",
+  "procArchive": "В архив",
+  "procStatusDraft": "Черновик",
+  "procStatusPreparation": "Подготовка",
+  "procStatusEvaluation": "Оценка поставщиков",
+  "procStatusComparison": "Сравнение",
+  "procStatusDecisionPending": "Ожидает решения",
+  "procStatusCompleted": "Завершён",
+  "procStatusArchived": "В архиве",
+  "procCompany": "Компания",
+  "coName": "Название компании",
+  "coEmail": "Эл. почта",
+  "coLogo": "Логотип",
+  "coLogoPick": "Выбрать логотип",
+  "coLogoRemove": "Удалить логотип",
+  "coHint": "Эти данные используются в отчётах Word, Excel и PowerPoint",
+  "procLines": "Линии",
+  "procAddLine": "Добавить линию",
+  "procNewLine": "Новая линия",
+  "procEditLine": "Изменить линию",
+  "procLinesEmpty": "Линий пока нет",
+  "procArchivedLines": "Линии в архиве ({n})",
+  "@procArchivedLines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "procLocked": "Проект завершён или в архиве: состав поставщиков не меняется",
+  "lineName": "Название линии",
+  "lineRequirements": "Технические требования",
+  "lineCapacity": "Целевая производительность",
+  "lineBudget": "Бюджет",
+  "lineCurrency": "Валюта",
+  "lineDelete": "Удалить линию",
+  "lineDeleteConfirm": "Удалить линию «{name}»? Поставщики будут убраны из линии ({n}); их карточки останутся в списке поставщиков.",
+  "@lineDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lineArchivedNote": "Эта линия в архиве",
+  "suppliers": "Поставщики",
+  "supAdd": "Добавить поставщика",
+  "supNew": "Новый поставщик",
+  "supEdit": "Изменить поставщика",
+  "supEmpty": "Поставщиков пока нет",
+  "supArchivedEmpty": "В архиве нет поставщиков",
+  "supSearchHint": "Найти поставщика",
+  "supLineEmpty": "В этой линии пока нет поставщиков",
+  "supNameZh": "Название на китайском",
+  "supNameEn": "Название на английском",
+  "supAddressZh": "Адрес на китайском",
+  "supAddressEn": "Адрес на английском",
+  "supCountry": "Страна",
+  "supCity": "Город",
+  "supContact": "Контактное лицо",
+  "supPosition": "Должность",
+  "supPlace": "Место на карте",
+  "supNoPlace": "Не привязано",
+  "supInOtherLine": "Этот поставщик уже участвует в линии «{line}» этого проекта. В одном проекте поставщик может быть только в одной линии.",
+  "@supInOtherLine": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "supInLineShort": "Уже в линии: {line}",
+  "@supInLineShort": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "supRemoveConfirm": "Убрать «{name}» из этой линии? Карточка поставщика останется.",
+  "@supRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "supUsage": "Участвует в линиях",
+  "supNotUsed": "Не участвует ни в одной линии",
+  "supDelete": "Удалить поставщика",
+  "supDeleteConfirm": "Удалить поставщика «{name}»?",
+  "@supDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "supInUse": "Поставщик участвует в линиях, удалить нельзя. Можно отправить в архив.",
+  "supCount": "Поставщиков: {n}",
+  "@supCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "formTitle": "Опросный лист",
+  "formEmpty": "В опросном листе пока нет вопросов",
+  "formPublish": "Утвердить версию",
+  "formPublishConfirm": "После утверждения версия {n} не меняется. Все поставщики этой линии получат эту версию. Продолжить?",
+  "@formPublishConfirm": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "formDraftBanner": "Версия {n} — черновик (ещё не утверждена)",
+  "@formDraftBanner": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "formCurrent": "Действующая версия: {n} ({d})",
+  "@formCurrent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "formNoVersion": "Утверждённой версии пока нет",
+  "formDiscard": "Отменить черновик",
+  "formVersions": "Версии",
+  "formVersionN": "Версия {n}",
+  "@formVersionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "formQuestionsN": "Вопросов: {n}",
+  "@formQuestionsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "formEditHint": "Изменения попадают в черновик новой версии; утверждённая версия не меняется.",
+  "formExtras": "Дополнительные вопросы поставщикам",
+  "formExtrasHint": "Задаются только одному поставщику и в общее сравнение не входят.",
+  "formExtraAdd": "Доп. вопрос",
+  "formPickTitle": "Выберите вопросы",
+  "formPickAdd": "Добавить ({n})",
+  "@formPickAdd": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "formInForm": "Уже добавлен",
+  "formLibraryEmpty": "Библиотека вопросов пуста. Создайте вопрос.",
+  "formLocked": "Опросный лист нельзя изменить: проект закрыт или линия в архиве",
+  "qaUnit": "Единица измерения",
+  "formWord": "Word",
+  "formWordDraftQ": "Черновик ещё не утверждён. С какой версией подготовить Word?",
+  "formWordPublishAndMake": "Утвердить и подготовить",
+  "formWordUseCurrent": "С версией {n}",
+  "@formWordUseCurrent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "formWordReady": "Word готов и добавлен в Библиотеку: {name}",
+  "@formWordReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "formWordSave": "Сохранить на телефон",
+  "formWordSaved": "Сохранено",
+  "formWordOpen": "Открыть",
+  "formWordIssued": "Word: версия {n}, {d}",
+  "@formWordIssued": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "formWordNoVersion": "Сначала утвердите версию опросного листа",
+  "wordTitle": "Технический опросный лист",
+  "wordDate": "Дата",
+  "wordIntro": "Пожалуйста, впишите ответы в рамки под вопросами. Не меняйте номера и коды вопросов ([Q-…]).",
+  "wordPlaceholder": "Впишите ответ здесь",
+  "wordYesNo": "Да / Нет",
+  "wordChooseOne": "Выберите один вариант",
+  "wordChooseMany": "Можно выбрать несколько",
+  "wordDateHint": "Дата (дд.мм.гггг)",
+  "wordNumberHint": "Число",
+  "wordNoGroup": "Общие",
+  "wordSupplier": "Поставщик",
+  "wordVersion": "Версия опросного листа",
+  "formImport": "Загрузить ответ",
+  "formAnswered": "Ответы (версия {v}): {n} из {total}",
+  "@formAnswered": {
+    "placeholders": {
+      "v": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "impTitle": "Проверка ответов",
+  "impMatched": "Новые ответы",
+  "impOverwrite": "Отличаются от прежних",
+  "impSame": "Без изменений",
+  "impAmbiguous": "Не удалось распознать",
+  "impMissing": "Без ответа в файле",
+  "impUnrecognized": "Лишние поля (нет в листе)",
+  "impOld": "Прежний",
+  "impNew": "Новый",
+  "impKeepAsNote": "Сохранить текст как заметку",
+  "impSave": "Подтвердить и сохранить ({n})",
+  "@impSave": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impSaved": "Сохранено ответов: {n}",
+  "@impSaved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "impNoProps": "В файле нет данных опросного листа: вопросы найдены по кодам [Q-…].",
+  "impByRefs": "Поля ответов не найдены: ответы прочитаны по кодам [Q-…]. Проверьте внимательно.",
+  "impVersion": "Ответ по версии {v}",
+  "@impVersion": {
+    "placeholders": {
+      "v": {
+        "type": "int"
+      }
+    }
+  },
+  "impFile": "Файл: {name}",
+  "@impFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errNotDocx": "Выберите файл Word (.docx)",
+  "errUnreadable": "Не удалось прочитать файл или он повреждён",
+  "errOtherSupplier": "Это опросный лист другого поставщика ({name}). Ответы не загружены, чтобы не перепутать.",
+  "@errOtherSupplier": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errOtherLine": "Это опросный лист другой линии.",
+  "errUnknownVersion": "Версия опросного листа из файла не найдена.",
+  "errNoQuestions": "В файле не найдены вопросы опросного листа.",
+  "errLocked": "Проект закрыт или линия недоступна: ответы не принимаются.",
+  "supHasAnswers": "У поставщика есть ответы в этой линии: убрать нельзя.",
+  "lineHasAnswers": "В линии есть ответы или предложения поставщиков: удалить нельзя, можно отправить в архив.",
+  "fmAnswers": "Ответы",
+  "fmExtra": "Дополнительный",
+  "qtTitle": "Предложения",
+  "qtCount": "Предложения: {n}",
+  "@qtCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "qtEmpty": "Предложений пока нет. Добавьте коммерческое предложение поставщика.",
+  "qtAdd": "Добавить предложение",
+  "qtNew": "Новое предложение",
+  "qtEdit": "Предложение",
+  "qtNumber": "Номер предложения",
+  "qtDate": "Дата",
+  "qtValid": "Действует до",
+  "qtTotal": "Итоговая цена",
+  "qtCurrency": "Валюта",
+  "qtItems": "Состав цены",
+  "qtItemEquipment": "Оборудование",
+  "qtItemTransport": "Доставка",
+  "qtItemInstallation": "Монтаж",
+  "qtItemCommissioning": "Пусконаладка",
+  "qtItemTraining": "Обучение",
+  "qtItemTax": "Налоги",
+  "qtItemOther": "Прочее",
+  "qtSumOfItems": "Сумма по составу: {sum}",
+  "@qtSumOfItems": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "qtMixedCurrency": "В составе разные валюты: укажите итоговую цену вручную.",
+  "qtPayment": "Условия оплаты",
+  "qtDelivery": "Срок поставки",
+  "qtWarranty": "Гарантия",
+  "qtNotes": "Примечания",
+  "qtDocs": "Документы",
+  "qtDocAdd": "Добавить документ",
+  "qtDeleteConfirm": "Удалить это предложение? Документы останутся в библиотеке.",
+  "supHasQuotes": "У поставщика есть предложения в этой линии: убрать нельзя.",
+  "curTitle": "Валюта и курсы",
+  "curMain": "Валюта сравнения",
+  "curHint": "Цены предложений пересчитываются в эту валюту по вашим курсам. Без курса разные валюты не сравниваются.",
+  "curRate": "1 {cur} =",
+  "@curRate": {
+    "placeholders": {
+      "cur": {
+        "type": "String"
+      }
+    }
+  },
+  "curOther": "Другая валюта",
+  "curAdd": "Добавить",
+  "curNone": "Не задана",
+  "curSummary": "{cur} · курсов: {n}",
+  "@curSummary": {
+    "placeholders": {
+      "cur": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cmpTitle": "Сравнение",
+  "cmpCardHint": "Ответы и предложения поставщиков рядом",
+  "cmpCommon": "Общие вопросы",
+  "cmpPartial": "Вопросы только для части поставщиков",
+  "cmpMixed": "Поставщики ответили на разные версии опросного листа: вопросы не из всех версий показаны отдельно.",
+  "cmpMissing": "Нет ответа",
+  "cmpNotAsked": "Не спрашивали",
+  "cmpCommercial": "Коммерческое предложение",
+  "cmpPriceIn": "Цена в {cur}",
+  "@cmpPriceIn": {
+    "placeholders": {
+      "cur": {
+        "type": "String"
+      }
+    }
+  },
+  "cmpNoRate": "Нет курса",
+  "cmpNoQuote": "Нет предложения",
+  "cmpFilterAll": "Все",
+  "cmpFilterDiff": "С различиями",
+  "cmpFilterMissing": "С пропусками",
+  "cmpUnitsDiffer": "Разные единицы: числовое сравнение невозможно",
+  "cmpNoSuppliers": "Нет поставщиков для сравнения",
+  "cmpNoRows": "Нет вопросов для показа",
+  "cmpQuestion": "Вопрос",
+  "evTitle": "Оценка",
+  "evScale": "Шкала баллов",
+  "evScaleLocked": "После выставления баллов шкала не меняется.",
+  "evCriteria": "Критерии",
+  "evAdd": "Добавить критерий",
+  "evCriterion": "Критерий",
+  "evName": "Название",
+  "evWeight": "Вес, %",
+  "evDirHigher": "Чем больше, тем лучше",
+  "evDirLower": "Чем меньше, тем лучше",
+  "evLink": "Связь с данными",
+  "evLinkNone": "Только вручную",
+  "evLinkPrice": "Цена предложения",
+  "evLinkQuestion": "Числовой вопрос",
+  "evNoNumberQuestions": "В опросном листе нет числовых вопросов",
+  "evWeightSum": "Сумма весов: {sum}%",
+  "@evWeightSum": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "evWeightBad": "Сумма весов должна быть 100%.",
+  "evIncomplete": "Оценка не завершена",
+  "evMissingN": "нет баллов: {n}",
+  "@evMissingN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "evResult": "Итог",
+  "evNoCriteria": "Критериев нет. Добавьте критерии и их веса сами.",
+  "evSuggest": "Предложить баллы",
+  "evSuggested": "Выставлено баллов: {n}. Проверьте их.",
+  "@evSuggested": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "evNothingToSuggest": "Нет сопоставимых данных для подсказки",
+  "evScoreNote": "Пояснение",
+  "evDeleteConfirm": "Удалить критерий и его баллы?",
+  "evHint": "Итог — только подсказка: решение принимаете вы.",
+  "evBadWeight": "Вес от 0 до 100",
+  "decTitle": "Решение",
+  "decNone": "Победитель не выбран",
+  "decWinner": "Выбран: {name}",
+  "@decWinner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "decWinnerBadge": "Победитель",
+  "decPickHint": "Для линии выбирается только один поставщик. Остальные поставщики и их предложения остаются в проекте.",
+  "decStrengths": "Сильные стороны",
+  "decWeaknesses": "Слабые стороны",
+  "decNotes": "Обоснование решения",
+  "decReview": "Проверить и подтвердить",
+  "decConfirmTitle": "Подтвердите решение",
+  "decConfirm": "Подтверждаю",
+  "decScore": "Оценка: {v}",
+  "@decScore": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "decScoreIncomplete": "Оценка: не завершена",
+  "decPrice": "Цена: {v}",
+  "@decPrice": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "decOthers": "Другие поставщики",
+  "decDate": "Дата решения: {date}",
+  "@decDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "decReopen": "Пересмотреть решение",
+  "decReopenQ": "При пересмотре текущее решение сохранится в истории. Укажите причину.",
+  "decReopenReason": "Причина",
+  "decReopened": "Пересмотрено {date}: {reason}",
+  "@decReopened": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "decHistory": "История решений",
+  "decEvalWarn": "Оценка не завершена: решение основано только на вашем суждении.",
+  "supInDecision": "По линии принято решение: поставщиков убрать нельзя.",
+  "lineHasDecision": "По линии есть решение: удалить нельзя, можно отправить в архив.",
+  "qtInDecision": "По линии есть решение: предложение удалить нельзя.",
+  "mediaTitle": "Фото и видео",
+  "mediaEmpty": "Фото и видео пока нет",
+  "videoRecord": "Снять видео",
+  "videoGallery": "Видео из галереи",
+  "mediaCaption": "Описание",
+  "mediaDeleteConfirm": "Удалить это вложение?",
+  "videoError": "Не удалось открыть видео",
+  "storageVideos": "Видео",
+  "storageVideoUsed": "{n} · {size}",
+  "@storageVideoUsed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageUnused": "Не используются: {n} · {size}",
+  "@storageUnused": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "storageClean": "Удалить неиспользуемые видео",
+  "storageCleanConfirm": "Будут удалены видео, которые нигде не используются: {n}. Продолжить?",
+  "@storageCleanConfirm": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "storageCleaned": "Удалено видео: {n}",
+  "@storageCleaned": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "storageCleanRefused": "Часть данных не прочитана: ради безопасности видео не удалены.",
+  "rpReports": "Отчёты",
+  "rpAnswersTitle": "Ответы поставщика",
+  "rpDecisionTitle": "Решение о закупке",
+  "rpComparisonTitle": "Сравнение поставщиков",
+  "rpOverview": "Общий обзор",
+  "rpAnswer": "Ответ",
+  "rpAttachments": "Вложения",
+  "rpPhotos": "Фото: {n}",
+  "@rpPhotos": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpVideos": "Видео: {n}",
+  "@rpVideos": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpCandidates": "Поставщики-кандидаты",
+  "rpTechnical": "Техническое сравнение",
+  "rpPrices": "Сравнение цен",
+  "rpCapacity": "Мощность и числовые показатели",
+  "rpDeliveryWarranty": "Поставка и гарантия",
+  "rpMethodology": "Методика оценки",
+  "rpRanking": "Рейтинг поставщиков",
+  "rpSelected": "Выбранные поставщики",
+  "rpFinal": "Итоговое решение и рекомендации",
+  "rpTotalScore": "Итоговый балл",
+  "rpRank": "Место",
+  "rpMissingInfo": "Нет ответа на вопросы",
+  "rpOffer": "Предложение",
+  "rpDirection": "Направление",
+  "rpNoData": "Нет данных",
+  "rpDecidedLines": "Линии с решением: {done} из {total}",
+  "@rpDecidedLines": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rpSuppliersN": "Поставщиков: {n}",
+  "@rpSuppliersN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpLocation": "Местоположение",
+  "rpScaleN": "Шкала баллов: 1–{n}",
+  "@rpScaleN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rpWordTemplate": "Шаблон опросного листа (Word)",
+  "rpWordDecision": "Документ решения (Word)",
+  "rpWordAnswers": "Отчёт по ответам (Word)",
+  "rpWordQuote": "Отчёт по предложению (Word)",
+  "rpExcel": "Сравнительная таблица (Excel)",
+  "rpPptx": "Презентация (PowerPoint)",
+  "rpReady": "Файл готов и добавлен в Библиотеку: {name}",
+  "@rpReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trTitle": "Полный перенос",
+  "trCardHint": "Все данные на другой телефон по QR-коду",
+  "trOneWay": "Это односторонняя замена: все данные принимающего телефона заменяются данными отправляющего. Это не синхронизация — дальнейшие изменения сами на другой телефон не попадут, нужен новый полный перенос.",
+  "trNetworkHint": "Оба телефона должны быть в одной сети Wi-Fi или подключены к точке доступа одного из них. Во время переноса держите экраны включёнными.",
+  "trSend": "Отправить все данные",
+  "trReceive": "Принять данные",
+  "trScan": "Отсканируйте QR-код отправляющего телефона",
+  "trShowQr": "На другом телефоне нажмите «Принять данные» и отсканируйте этот QR-код",
+  "trPreparing": "Подготовка данных…",
+  "trWaiting": "Ожидание другого телефона",
+  "trConnecting": "Подключение…",
+  "trSending": "Отправка",
+  "trReceiving": "Получение",
+  "trImporting": "Проверка полученных данных",
+  "trReplacing": "Замена данных",
+  "trVerifying": "Проверка",
+  "trCompleted": "Перенос завершён",
+  "trCompletedReceiver": "Теперь на этом телефоне данные отправляющего телефона.",
+  "trCompletedSender": "Другой телефон получил и проверил все данные.",
+  "trExpired": "Срок действия сеанса истёк. Начните заново.",
+  "trFailed": "Перенос не удался",
+  "trDataSafe": "Прежние данные этого телефона не изменены.",
+  "trProgress": "{done} из {total} ({pct}%)",
+  "@trProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "trFilesN": "Файлов: {n}",
+  "@trFilesN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trConfirmTitle": "Заменить данные?",
+  "trConfirmWarn": "Все данные этого телефона (места, документы, вопросы, закупки, фото, видео) будут удалены и заменены данными отправляющего телефона. Пока новые данные полностью не проверены, ничего не удаляется.",
+  "trNow": "Сейчас",
+  "trNew": "Новые",
+  "trPlaces": "Места",
+  "trQuestions": "Вопросы",
+  "trVisits": "Встречи",
+  "trProjects": "Проекты закупок",
+  "trPhotos": "Фото",
+  "trVideos": "Видео",
+  "trFiles": "Все файлы",
+  "trSize": "Объём",
+  "trReplace": "Заменить",
+  "trRetry": "Повторить",
+  "trDone": "Готово",
+  "trSenderVersion": "Версия на отправляющем телефоне: {v}",
+  "@trSenderVersion": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "trErrUnreachable": "Не удалось подключиться к отправляющему телефону. Проверьте, что оба телефона в одной сети.",
+  "trErrAuth": "QR-код неверный или относится к другому сеансу.",
+  "trErrExpired": "Срок действия этого QR-кода истёк. Начните заново на отправляющем телефоне.",
+  "trErrUpdateSender": "На отправляющем телефоне старая версия приложения ({v}). Обновите её и повторите.",
+  "@trErrUpdateSender": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "trErrUpdateReceiver": "На этом телефоне старая версия приложения. Обновите до версии {v} и повторите.",
+  "@trErrUpdateReceiver": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "trErrNoSpace": "На этом телефоне недостаточно места.",
+  "trErrIntegrity": "Файл пришёл повреждённым. Повторите.",
+  "trErrInvalid": "Это не QR-код переноса China Travel или данные неверны.",
+  "trErrReplace": "Не удалось заменить данные; прежние данные восстановлены.",
+  "trErrCancelled": "Отменено",
+  "trCameraError": "Камера недоступна"
 }

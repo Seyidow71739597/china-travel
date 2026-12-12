@@ -31,11 +31,27 @@ class MapPin {
   final IconData icon;
   final bool isStart;
 
+  /// Rotanın son durağı: yeşil çizilir.
+  final bool isEnd;
+
   /// Gidilmiş yer: gri çizilir.
   final bool done;
+
+  /// Kategori filtresine uymayan yer: soluk çizilir (kaybolmaz).
+  final bool dimmed;
   const MapPin(
-      {required this.id, required this.point, required this.icon, this.label, this.isStart = false, this.done = false});
+      {required this.id,
+      required this.point,
+      required this.icon,
+      this.label,
+      this.isStart = false,
+      this.isEnd = false,
+      this.done = false,
+      this.dimmed = false});
 }
+
+/// Rota sonu rengi.
+const kEndColor = Color(0xFF16A34A);
 
 /// Haritadaki bir yol çizgisi; [estimated] ise kesikli çizilir (kuş uçuşu tahmin).
 class MapLine {
@@ -49,5 +65,14 @@ const kChinaSouthWest = (18.0, 73.5);
 const kChinaNorthEast = (53.6, 135.1);
 const kChinaCenter = (35.0, 104.0);
 
-/// Haritanın en fazla uzaklaşabileceği seviye (Çin ekrana sığar).
-const kMinZoom = 4.0;
+/// Haritanın en fazla uzaklaşabileceği seviye (dar telefonda da Çin ekrana sığar).
+const kMinZoom = 3.0;
+
+/// Haritanın üstünde yüzen çubuk + filtre satırının kapladığı yükseklik (sığdırmada boş bırakılır).
+const kMapTopInset = 150.0;
+
+/// Filtre dışı işaretin saydamlığı.
+const kDimmedPinAlpha = 0.35;
+
+/// Telefonun konumu (mavi nokta).
+const kMyLocationColor = Color(0xFF2563EB);

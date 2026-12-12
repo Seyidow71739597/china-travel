@@ -5,12 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travel_planner/models/category.dart';
 import 'package:travel_planner/models/leg.dart';
 import 'package:travel_planner/models/place.dart';
+import 'package:travel_planner/services/file_service.dart';
 import 'package:travel_planner/services/location_service.dart';
 import 'package:travel_planner/services/photo_service.dart';
 import 'package:travel_planner/services/update_installer.dart';
 import 'package:travel_planner/services/update_service.dart';
 import 'package:travel_planner/state/app_controller.dart';
 import 'package:travel_planner/ui/app.dart';
+import 'package:travel_planner/ui/files/document_viewer.dart';
+import 'package:travel_planner/ui/panels/show_address_screen.dart';
 import 'package:travel_planner/ui/panels/category_picker.dart';
 
 class FakeLocation implements LocationService {
@@ -23,6 +26,21 @@ class FakePhotos implements PhotoService {
   @override
   Future<List<String>> pick(PhotoSource source) async =>
       source == PhotoSource.camera ? ['/photos/camera.jpg'] : ['/photos/g1.jpg', '/photos/g2.jpg'];
+  @override
+  Future<void> delete(String path) async => deleted.add(path);
+}
+
+class FakeFiles implements FileService {
+  int n = 0;
+  List<PickedDoc>? next;
+  final deleted = <String>[];
+  @override
+  Future<List<PickedDoc>> pick() async {
+    if (next != null) return next!;
+    n++;
+    return [PickedDoc(name: 'Price$n.pdf', ext: 'pdf', size: 2048, path: '/files/$n.pdf')];
+  }
+
   @override
   Future<void> delete(String path) async => deleted.add(path);
 }
@@ -43,7 +61,8 @@ class FakeInstaller implements UpdateInstaller {
   }
 }
 
-Future<AppController> controller({PhotoService? photos, UpdateService? updates, UpdateInstaller? installer}) async {
+Future<AppController> controller(
+    {PhotoService? photos, FileService? files, UpdateService? updates, UpdateInstaller? installer}) async {
   SharedPreferences.setMockInitialValues({});
   final c =
       AppController(
@@ -51,6 +70,7 @@ Future<AppController> controller({PhotoService? photos, UpdateService? updates, 
           location: FakeLocation(),
           reachability: () async => true,
           photos: photos,
+          files: files,
           updates: updates,
           installer: installer,
           appVersion: () async => '1.0.0');
@@ -63,6 +83,9 @@ Future<void> pump(WidgetTester t, AppController c) async {
   t.view.devicePixelRatio = 3;
   addTearDown(t.view.reset);
   await t.pumpWidget(ChangeNotifierProvider.value(value: c, child: const TravelApp()));
+  await t.pumpAndSettle();
+  // alt panel başta kapalı; liste görünsün diye açılır (panel davranışı home_test'te)
+  await t.tap(find.byKey(const ValueKey('sheet-open')));
   await t.pumpAndSettle();
 }
 
@@ -124,6 +147,9 @@ void main() {
     await pump(t, c);
     await t.tap(find.byKey(const ValueKey('open-settings')));
     await t.pumpAndSettle();
+    // depolama kartı listeyi uzattı: düğme aşağıda
+    await t.dragUntilVisible(find.text('Ähli ýerleri poz'), find.byType(Scrollable).first, const Offset(0, -200));
+    await t.pumpAndSettle();
     await t.tap(find.text('Ähli ýerleri poz'));
     await t.pumpAndSettle();
     await t.tap(find.text('Ýatyr'));
@@ -184,6 +210,8 @@ void main() {
     await t.pumpAndSettle();
     expect(c.localeCode, 'ru');
     expect(find.text('Настройки'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Добавить тестовые места'), 200);
+    await t.pumpAndSettle();
     await t.tap(find.text('Добавить тестовые места'));
     await t.pumpAndSettle();
     expect(c.places.length, 6);
@@ -196,6 +224,8 @@ void main() {
     await c.addPlace(const Place(id: 'A', name: 'Bazar A', lat: 30.1, lng: 120.0));
     await pump(t, c);
     await t.tap(find.text('Bazar A'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const ValueKey('visited-switch')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('visited-switch')));
     await t.pumpAndSettle();
@@ -217,6 +247,109 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('yer detayı: Resminamalar (ekle, listele, onaylı poz)', (t) async {
+    final files = FakeFiles();
+    final c = await controller(files: files);
+    await c.addPlace(const Place(id: 'A', name: 'Bazar A', lat: 30.1, lng: 120.0));
+    await pump(t, c);
+    await t.tap(find.text('Bazar A'));
+    await t.pumpAndSettle();
+    expect(find.text('RESMINAMALAR'), findsOneWidget);
+    await t.ensureVisible(find.byKey(const ValueKey('add-file')));
+    await t.tap(find.byKey(const ValueKey('add-file')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('add-file')));
+    await t.pumpAndSettle();
+    expect(find.text('Price1'), findsOneWidget);
+    expect(find.text('Price2'), findsOneWidget);
+    expect(find.textContaining('2 KB'), findsNWidgets(2));
+    final id = c.library.docs.firstWhere((d) => d.title == 'Price1').id;
+    // yer ekranında belge silinmez, yalnız bağlantı kalkar
+    await t.ensureVisible(find.byKey(ValueKey('unlink-file-$id')));
+    await t.tap(find.byKey(ValueKey('unlink-file-$id')));
+    await t.pumpAndSettle();
+    expect(c.library.docsFor('A').map((d) => d.title), ['Price2']);
+    expect(c.library.docs, hasLength(2));
+    expect(files.deleted, isEmpty);
+    expect(find.text('Price1'), findsNothing);
+    // kütüphanedeki belge yeniden bağlanır (kopya yok)
+    await t.ensureVisible(find.byKey(const ValueKey('add-from-library')));
+    await t.tap(find.byKey(const ValueKey('add-from-library')));
+    await t.pumpAndSettle();
+    expect(find.byKey(ValueKey('lib-pick-${c.library.docsFor('A').single.id}')), findsNothing); // zaten bağlı
+    await t.tap(find.byKey(ValueKey('lib-pick-$id')));
+    await t.pumpAndSettle();
+    expect(c.library.docsFor('A'), hasLength(2));
+    expect(c.library.docs, hasLength(2));
+    await t.tap(find.text('Price2')); // belgeye dokunmak görüntüleyiciyi açar
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byType(DocumentViewerScreen), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('yer detayı: küçük harita, telefon, EN/ZH alanlar, Adresi görkez', (t) async {
+    final c = await controller();
+    await c.addPlace(const Place(id: 'A', name: 'Bazar A', lat: 30.1, lng: 120.0, address: 'Futian'));
+    await pump(t, c);
+    await t.tap(find.text('Bazar A'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('mini-map')), findsOneWidget);
+    expect(find.text('Futian'), findsOneWidget);
+
+    await t.enterText(find.byKey(const ValueKey('phone-detail')), '+86 138 0000');
+    await t.pump();
+    expect(c.places.single.phone, '+86 138 0000');
+    expect(find.byKey(const ValueKey('call-phone')), findsOneWidget);
+
+    await t.ensureVisible(find.byKey(const ValueKey('names-section')));
+    await t.tap(find.byKey(const ValueKey('names-section')));
+    await t.pumpAndSettle();
+    for (final (key, value) in [
+      ('name-en', 'ABC Market'),
+      ('name-zh', '义乌市场'),
+      ('address-en', 'Futian Rd'),
+      ('address-zh', '福田路'),
+    ]) {
+      await t.ensureVisible(find.byKey(ValueKey(key)));
+      await t.enterText(find.byKey(ValueKey(key)), value);
+      await t.pump();
+    }
+    final p = c.places.single;
+    expect([p.nameEn, p.nameZh, p.addressEn, p.addressZh], ['ABC Market', '义乌市场', 'Futian Rd', '福田路']);
+
+    await t.ensureVisible(find.byKey(const ValueKey('show-address')));
+    await t.tap(find.byKey(const ValueKey('show-address')));
+    await t.pumpAndSettle();
+    expect(find.byType(ShowAddressScreen), findsOneWidget);
+    expect(find.text('义乌市场'), findsOneWidget);
+    expect(find.text('福田路'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('ayarlar: Kitaphana depolama bilgisi', (t) async {
+    final files = FakeFiles()
+      ..next = const [
+        PickedDoc(name: 'A.pdf', ext: 'pdf', size: 2048, path: '/yok/a.pdf'),
+        PickedDoc(name: 'B.docx', ext: 'docx', size: 1024, path: '/yok/b.docx'),
+      ];
+    final c = await controller(files: files);
+    await c.library.importDocs();
+    await pump(t, c);
+    await t.tap(find.byKey(const ValueKey('open-settings')));
+    await t.pumpAndSettle();
+    await t.dragUntilVisible(find.byKey(const ValueKey('storage-card')), find.byType(Scrollable).first,
+        const Offset(0, -200));
+    for (var i = 0; i < 4; i++) {
+      // dosya kontrolü gerçek disk işlemi: sırayla tamamlansın
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await t.pump();
+    }
+    expect(find.text('Resminama ammary'), findsOneWidget);
+    expect(find.text('3 KB'), findsOneWidget);
+    expect(find.byKey(const ValueKey('storage-missing')), findsOneWidget); // ikisi de diskte yok
+  });
+
   testWidgets('ayarlar: güncelleme yok → iň täze; var → notlar ve Ýükle', (t) async {
     final updates = FakeUpdates(const UpdateResult(UpdateStatus.upToDate));
     final installer = FakeInstaller();
@@ -224,7 +357,9 @@ void main() {
     await pump(t, c);
     await t.tap(find.byKey(const ValueKey('open-settings')));
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const ValueKey('check-update')), 200);
     await t.ensureVisible(find.byKey(const ValueKey('check-update')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('check-update')));
     await t.pumpAndSettle();
     expect(find.text('Wersiýa: 1.0.0'), findsOneWidget);
@@ -264,5 +399,62 @@ void main() {
     expect(find.descendant(of: picker, matching: find.text('Market')), findsOneWidget);
     expect(find.descendant(of: picker, matching: find.text('Başga')), findsNothing);
     expect(t.takeException(), isNull);
+  });
+
+  group('güncelleme pencereleri', () {
+    const notes = '## tk\n- Täze karta\n\n## ru\n- Новая карта';
+    UpdateService available() => FakeUpdates(const UpdateResult(
+        UpdateStatus.available, UpdateInfo(version: '1.1.0', notes: notes, apkUrl: 'https://x/app.apk')));
+
+    Future<void> open(WidgetTester t, AppController c) async {
+      t.view.physicalSize = const Size(1080, 2340);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(ChangeNotifierProvider.value(value: c, child: const TravelApp()));
+      await t.pumpAndSettle();
+      await c.startupChecks();
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('açılışta yeni sürüm: değişiklikler seçili dilde; «Soňrak» kapatır', (t) async {
+      final c = await controller(updates: available());
+      await open(t, c);
+      expect(find.byKey(const ValueKey('update-dialog')), findsOneWidget);
+      expect(find.text('Täze wersiýa: 1.1.0'), findsOneWidget);
+      expect(find.text('- Täze karta'), findsOneWidget);
+      expect(find.textContaining('Новая'), findsNothing);
+      await t.tap(find.byKey(const ValueKey('update-later')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('update-dialog')), findsNothing);
+      expect(c.updatePrompt, isNull);
+    });
+
+    testWidgets('«Täzele» indirmeyi başlatır ve Sazlamalarda ilerleme görünür', (t) async {
+      final installer = FakeInstaller();
+      final c = await controller(updates: available(), installer: installer);
+      await open(t, c);
+      await t.tap(find.byKey(const ValueKey('update-now')));
+      await t.pumpAndSettle();
+      expect(installer.urls, ['https://x/app.apk']);
+      expect(find.byKey(const ValueKey('check-update')), findsOneWidget);
+    });
+
+    testWidgets('güncellemeden sonra ilk açılışta «näme täze» bir kez görünür', (t) async {
+      SharedPreferences.setMockInitialValues({'update_pending': '{"version":"1.0.0","notes":"## tk\\n- Täze karta"}'});
+      final c = AppController(
+          apiKey: '',
+          location: FakeLocation(),
+          reachability: () async => false,
+          onlineRetryDelay: Duration.zero,
+          appVersion: () async => '1.0.0');
+      await c.load();
+      await open(t, c);
+      expect(find.byKey(const ValueKey('whats-new')), findsOneWidget);
+      expect(find.text('- Täze karta'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('whats-new-ok')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('whats-new')), findsNothing);
+      expect(c.whatsNew, isNull);
+    });
   });
 }
