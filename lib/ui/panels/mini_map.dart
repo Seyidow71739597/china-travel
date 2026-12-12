@@ -19,7 +19,10 @@ class MiniMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<AppController>();
-    final pins = [MapPin(id: place.id, point: (place.lat, place.lng), icon: categoryIcon(place.category))];
+    final pins = [
+      MapPin(
+          id: place.id, point: (place.lat, place.lng), icon: categoryIcon(place.category), image: c.placeIcon(place.id))
+    ];
     void none(Object? _) {}
     return ClipRRect(
       borderRadius: BorderRadius.circular(kButtonRadius),

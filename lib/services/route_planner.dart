@@ -2,6 +2,7 @@ import '../models/leg.dart';
 import '../models/place.dart';
 import '../models/plan.dart';
 import '../models/plan_codes.dart';
+import '../models/trip.dart';
 import 'day_planner.dart';
 import 'estimator.dart';
 import 'geo.dart';
@@ -35,8 +36,15 @@ class RoutePlanner {
   /// [fallbackStart]: konum yoksa ya da Çin dışındaysa başlangıç (varış havalimanı).
   /// [firstId]: listede varsa zorunlu ilk durak (ilk hedef).
   /// [inChina]: konum (GCJ-02) Çin içinde mi; verilmezse kaba dikdörtgen.
+  /// [stages]: şehir sırası; boş değilse her yer en yakın şehre düşer, şehirler bu sırayla gezilir
+  /// ([firstId] o zaman kullanılmaz). [startDate]/[endDate]: son gün bitişi geçerse uyarı.
   Future<RoutePlan> plan(List<Place> places, LatLng? start, PlanSettings s,
-      {LatLng? fallbackStart, String? firstId, bool Function(LatLng gcj)? inChina}) async {
+      {LatLng? fallbackStart,
+      String? firstId,
+      bool Function(LatLng gcj)? inChina,
+      List<TripStage> stages = const [],
+      DateTime? startDate,
+      DateTime? endDate}) async {
     if (places.isEmpty) throw ArgumentError('places empty');
     final warnings = <PlanWarning>[];
     final isInside = inChina ?? (p) => !CoordTransform.outOfChina(p.$1, p.$2);
@@ -53,6 +61,57 @@ class RoutePlanner {
     }
     if (client == null) warnings.add(PlanWarning.noApiKey);
 
+    final days = stages.isEmpty
+        ? await _block(places, start, s, warnings, firstId: firstId)
+        : await _stages(places, start, s, warnings, stages);
+    if (startDate != null && endDate != null && days.isNotEmpty) {
+      final last = DateTime(startDate.year, startDate.month, startDate.day + days.length - 1);
+      if (last.isAfter(endDate)) warnings.add(PlanWarning.beyondEndDate);
+    }
+    await cache.save();
+
+    return RoutePlan(
+      start: start,
+      days: days,
+      warnings: warnings.toSet().toList(),
+      createdAt: DateTime.now(),
+      settings: s,
+    );
+  }
+
+  /// Bundan uzun geçiş uçuş sayılır (yalnız şehir sıralı planda).
+  static const _flightM = 300000;
+  static const _defaultStageHours = 8.0;
+
+  Future<List<DayPlan>> _stages(
+      List<Place> places, LatLng? start, PlanSettings s, List<PlanWarning> warnings, List<TripStage> stages) async {
+    final groups = [for (final _ in stages) <Place>[]];
+    for (final p in places) {
+      var best = 0;
+      var bestM = double.infinity;
+      for (final (i, st) in stages.indexed) {
+        final m = haversineMeters(p.lat, p.lng, st.point.$1, st.point.$2);
+        if (m < bestM) (best, bestM) = (i, m);
+      }
+      groups[best].add(p);
+    }
+    // Şehir gezisi günlere bölünmeli: ayar yoksa günde 8 saat.
+    if (s.dailyHours == null) s = s.copyWith(dailyHours: _defaultStageHours);
+    final days = <DayPlan>[];
+    var from = start;
+    for (final (i, group) in groups.indexed) {
+      if (group.isEmpty) continue;
+      days.addAll(await _block(group, from, s, warnings,
+          stage: i, dayOffset: days.length, flights: true, fromPlace: days.isNotEmpty));
+      final last = places.firstWhere((p) => p.id == days.last.stops.last.placeId);
+      from = (last.lat, last.lng);
+    }
+    return days;
+  }
+
+  /// [places]'ı [start]'tan başlayarak sıralar ve günlere böler.
+  Future<List<DayPlan>> _block(List<Place> places, LatLng? start, PlanSettings s, List<PlanWarning> warnings,
+      {String? firstId, int? stage, int dayOffset = 0, bool flights = false, bool fromPlace = false}) async {
     final pts = [for (final p in places) (p.lat, p.lng)];
     final real = await _matrix([if (start != null) start, ...pts], s, warnings);
 
@@ -89,10 +148,14 @@ class RoutePlanner {
         final place = places[node - 1];
         final reason = prev == 0 && node == firstIdx + 1
             ? StopReason.firstDestination
-            : _reason(prev, node, start != null, cost, visited, n);
-        final leg = prev == 0 && start == null
+            : _reason(prev, node, start != null, cost, visited, n, fromPlace: fromPlace);
+        final from = prev == 0 ? start : pts[prev - 1];
+        final to = pts[node - 1];
+        final leg = from == null
             ? const Leg(durationSec: 0, distanceM: 0)
-            : await _leg(prev == 0 ? start! : pts[prev - 1], pts[node - 1], s, warnings);
+            : flights && haversineMeters(from.$1, from.$2, to.$1, to.$2) > _flightM
+                ? Estimator.flight(from, to)
+                : await _leg(from, to, s, warnings);
         final arrive = clock + leg.minutes;
         final leave = arrive + place.visitMinutes;
         stops.add(PlannedStop(
@@ -106,20 +169,14 @@ class RoutePlanner {
         visited.add(node);
         prev = node;
       }
-      days.add(DayPlan(dayIndex: d, stops: stops));
+      days.add(DayPlan(dayIndex: dayOffset + d, stops: stops, stage: stage));
     }
-    await cache.save();
-
-    return RoutePlan(
-      start: start,
-      days: days,
-      warnings: warnings.toSet().toList(),
-      createdAt: DateTime.now(),
-      settings: s,
-    );
+    return days;
   }
 
-  StopReason _reason(int prev, int node, bool hasStart, List<List<num>> cost, Set<int> visited, int n) {
+  /// [fromPlace]: başlangıç önceki şehrin son yeri (telefon değil).
+  StopReason _reason(int prev, int node, bool hasStart, List<List<num>> cost, Set<int> visited, int n,
+      {bool fromPlace = false}) {
     if (prev == 0 && !hasStart) return StopReason.firstInList;
     var best = double.infinity;
     for (var k = 1; k < n; k++) {
@@ -127,7 +184,7 @@ class RoutePlanner {
       if (cost[prev][k] < best) best = cost[prev][k].toDouble();
     }
     final nearest = cost[prev][node] <= best;
-    if (prev == 0) return nearest ? StopReason.nearestToYou : StopReason.next;
+    if (prev == 0 && !fromPlace) return nearest ? StopReason.nearestToYou : StopReason.next;
     return nearest ? StopReason.nearestNext : StopReason.next;
   }
 

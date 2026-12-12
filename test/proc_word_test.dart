@@ -28,8 +28,13 @@ class FakeExport implements ExportService {
   @override
   Future<bool> saveAs(String fileName, Uint8List bytes, String mimeType) async {
     saved.add(fileName);
+    savedBytes[fileName] = bytes;
+    savedMime[fileName] = mimeType;
     return true;
   }
+
+  final savedBytes = <String, Uint8List>{};
+  final savedMime = <String, String>{};
 }
 
 Future<(AppController, FakeExport, ProductionLine, Supplier)> setup({bool publish = true}) async {

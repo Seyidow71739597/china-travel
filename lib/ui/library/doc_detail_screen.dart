@@ -64,7 +64,7 @@ class DocDetailScreen extends StatelessWidget {
             for (final p in choices)
               ListTile(
                 key: ValueKey('link-place-${p.id}'),
-                leading: CategoryTile(category: p.category, size: 40),
+                leading: CategoryTile(category: p.category, size: 40, image: c.placeIcon(p.id)),
                 title: Text(p.name.isEmpty ? l.newPlace : p.name),
                 subtitle: Text(categoryLabel(l, p.category)),
                 onTap: () => Navigator.pop(ctx, p.id),
@@ -150,6 +150,19 @@ class DocDetailScreen extends StatelessWidget {
             _ => l.openDocument,
           }),
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const ValueKey('doc-download'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            final ok = await c.downloadDocument(d);
+            if (ok == false) return;
+            messenger.showSnackBar(SnackBar(content: Text(ok == null ? l.docDownloadFailed : l.formWordSaved)));
+          },
+          icon: const Icon(LucideIcons.download),
+          label: Text(l.docDownload),
+        ),
         const SizedBox(height: 16),
         Card(
           child: Padding(
@@ -190,7 +203,7 @@ class DocDetailScreen extends StatelessWidget {
               for (final p in places)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: CategoryTile(category: p.category, size: 36),
+                  leading: CategoryTile(category: p.category, size: 36, image: c.placeIcon(p.id)),
                   title: Text(p.name.isEmpty ? l.newPlace : p.name),
                   trailing: IconButton(
                     key: ValueKey('unlink-place-${p.id}'),

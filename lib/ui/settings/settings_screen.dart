@@ -68,6 +68,7 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 24),
         const _UpdateCard(),
         const SizedBox(height: 32),
+        const _PresetButton(),
         OutlinedButton.icon(
           onPressed: () async {
             await c.addSamplePlaces();
@@ -276,4 +277,49 @@ class _StorageCardState extends State<_StorageCard> {
       ),
     );
   }
+}
+
+/// Hazır zawod saparı (`assets/preset/trip.json`, git dışı). Dosya yoksa hiçbir şey göstermez.
+class _PresetButton extends StatefulWidget {
+  const _PresetButton();
+
+  @override
+  State<_PresetButton> createState() => _PresetButtonState();
+}
+
+class _PresetButtonState extends State<_PresetButton> {
+  AssetBundle? _bundle;
+  Future<String?>? _source;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final b = DefaultAssetBundle.of(context);
+    if (b == _bundle) return;
+    _bundle = b;
+    _source = b.loadString(kTripPresetAsset).then<String?>((s) => s, onError: (_) => null);
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String?>(
+        future: _source,
+        builder: (context, snap) {
+          final src = snap.data;
+          if (src == null) return const SizedBox.shrink();
+          final l = AppLocalizations.of(context)!;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: FilledButton.tonalIcon(
+              key: const ValueKey('preset-add'),
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final n = await context.read<AppController>().addTripPreset(src);
+                messenger.showSnackBar(SnackBar(content: Text(l.presetAdded(n))));
+              },
+              icon: const Icon(LucideIcons.factory),
+              label: Text(l.presetAdd),
+            ),
+          );
+        },
+      );
 }

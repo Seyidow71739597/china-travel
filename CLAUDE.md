@@ -39,7 +39,8 @@ Tasarım: `docs/superpowers/specs/2026-12-09-china-travel-google-design.md`.
 - Harita yazıları (2026-12-11 kullanıcı kararı A): Google'ın idari/su/arazi yazıları gizli; eyalet ve
   şehir adları uygulamanın İngilizce katmanı, arayüz dilinden bağımsız. Sınır lacivert, eyaletler mavi-gri.
 - Sıralama telefonun konumundan başlar; konum yoksa listenin ilk yerinden. Yerlerin
-  kategorisi var (Fabrik, Bazar, Market, Restoran, Ofis, Myhmanhana, Başga).
+  kategorisi var (Ýer — varsayılan, Fabrik, Bazar, Market, Restoran, Ofis, Myhmanhana, Başga);
+  sitesi olan yer sitenin ikonuyla görünür (2026-12-12 kullanıcı kararı).
 - Google ve ORS anahtarları yalnızca git'e girmeyen `keys.json` içinde; koda gömülmez.
 - Uygulama içi koordinatlar **GCJ-02**.
   - Uydu görünümünde çizim için WGS-84'e çevrilir (`ui/map/map_points.dart`).

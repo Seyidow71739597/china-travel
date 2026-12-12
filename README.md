@@ -111,6 +111,12 @@ Ortak kurallar:
   - Sağda dikey kontroller: pusula (harita döndürülünce), «Bütin ugry görkez» (`fitRequest`),
     «Bütin Hytaý» (`resetRequest`), «Meniň ýerim» (`locateMe`, mavi nokta).
   - Kapalı alt panel: kalan ve gezilen yer sayısı; açık panelde rota toplam mesafe ve süre.
+  - Yer ikonu: sitesi olan yer haritada ve listelerde sitenin kendi ikonuyla görünür
+    (`services/favicon_service.dart`: sayfadaki `<link rel=icon>`, `/favicon.ico`, en son Google ikon servisi).
+    İkon bir kez indirilip `files/` içine yazılır (`Place.iconPath`, `iconSite`), QR aktarımıyla taşınır; site
+    değişince yenilenir. İkonu yoksa kategori ikonu; yeni yerlerin varsayılan kategorisi «Ýer» (konum ikonu),
+    Fabrik vb. elle seçilir. Rota numaralı işaretlerde numara kalır. Tasarım:
+    `docs/superpowers/specs/2026-12-12-place-icons-design.md`.
 - **Kitaphana (belgeler):** alttaki sekme (Karta | Kitaphana). Tasarım:
   `docs/superpowers/specs/2026-12-11-document-library-design.md`.
   - PDF, DOCX, XLSX, PPTX. `file_picker` ile (çoklu) seçilir, `<appDocs>/files/` içine kopyalanır.
@@ -141,6 +147,10 @@ Ortak kurallar:
   - Cevap ekleri: fotoğraf (kamera/galeri, `PhotoService`, büyütüp silme) ve Kitaphana belgesi (yalnız
     id; yeni belge önce `library.importDocs`). Kaldırmak yalnız bağlantıyı siler; Kitaphana'dan silinmiş
     belge «Resminama tapylmady» olarak görünür.
+  - «Resminamadan sorag al» (`ui/qa/question_import_screen.dart`, okuyucu `services/office/pptx_questions.dart`):
+    PPTX'teki «Sorag»/«Вопрос» sütunlu tablolardan sorular okunur; önizlemede seçilir, metni düzeltilir, grup
+    (sunum adı) ve cevap türü seçilir. Slayt başlığı etiket olur; kütüphanede olan soru seçilmemiş gelir.
+    Tasarım: `docs/superpowers/specs/2026-12-12-pptx-questions-design.md`.
   - Soraglar sekmesinde üç bölüm (`ui/qa/qa_overview.dart`): Soraglar (kütüphane) | Duşuşyklar (bütün
     ziyaretler + genel arama; sonuç ziyareti açıp soruyu vurgular) | Garaşylýanlar (möhlete göre).
   - Duşuşyk özeti (jogaply, degişli däl, jogapsyz, täzeden gerek, ekler) ve iki duşuşyğu karşılaştırma
@@ -178,6 +188,13 @@ Ortak kurallar:
     `.transfer_backup/`'a alınır; değiştirme ve doğrulama bitmeden silinmez. Hata ya da uygulama
     kapanması durumunda açılışta eski veri geri yüklenir (`main.dart` → `transfer.recover()`).
   - Boş yer Android'de `MainActivity.kt` (`china_travel/storage`, StatFs) ile okunur.
+- **Şehir sıralı, tarihli rota** (`TripSettings.stages`, `startDate`/`endDate`; tasarım
+  `docs/superpowers/specs/2026-12-12-city-route-design.md`): her yer en yakın şehre düşer, şehirler verilen
+  sırayla, her şehir yeni günde; 300 km'den uzun geçiş uçuş (`Leg.flight`, ≈3 sa + 700 km/sa). Gün ayarı yoksa
+  günde 8 saat. Çizelgede şehir başlığı ve tarih. Gezi ayarında tarih ve şehir listesi.
+  - Sazlamalar → «Zawod saparyny goş»: `assets/preset/trip.json` (git dışı, WGS-84) varsa görünür.
+- **Faýllara ýükle:** Kitaphana belgesinin sayfasında tek dosya, Kitaphana başlığında hepsi tek ZIP
+  (`AppController.downloadDocument` / `downloadLibraryZip`, sistemin «farklı kaydet» penceresi).
 - **Bağlantı kontrolü:** Android'de `https://www.google.com/generate_204` (5 sn). Google'a
   ulaşılamazsa haritanın üstünde VPN uyarısı çıkar.
 - **Android:** Google Play Hizmetleri gerekir (Huawei vb. desteklenmez).

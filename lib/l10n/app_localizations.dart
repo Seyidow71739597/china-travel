@@ -4147,6 +4147,168 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Камера недоступна'**
   String get trCameraError;
+
+  /// No description provided for @qiImport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопросы из документа'**
+  String get qiImport;
+
+  /// No description provided for @qiTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте вопросы'**
+  String get qiTitle;
+
+  /// No description provided for @qiHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавятся только отмеченные вопросы. Название слайда станет меткой вопроса.'**
+  String get qiHint;
+
+  /// No description provided for @qiExists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже есть'**
+  String get qiExists;
+
+  /// No description provided for @qiAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить все'**
+  String get qiAll;
+
+  /// No description provided for @qiNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять все'**
+  String get qiNone;
+
+  /// No description provided for @qiAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить вопросов: {n}'**
+  String qiAdd(int n);
+
+  /// No description provided for @qiAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено вопросов: {n}'**
+  String qiAdded(int n);
+
+  /// No description provided for @qiNotPptx.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите файл PowerPoint (.pptx).'**
+  String get qiNotPptx;
+
+  /// No description provided for @qiUnreadable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл не читается или повреждён.'**
+  String get qiUnreadable;
+
+  /// No description provided for @qiNoQuestions.
+  ///
+  /// In ru, this message translates to:
+  /// **'В файле нет таблицы со столбцом «Вопрос» или «Sorag».'**
+  String get qiNoQuestions;
+
+  /// No description provided for @warnBeyondEndDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Маршрут не помещается в даты поездки'**
+  String get warnBeyondEndDate;
+
+  /// No description provided for @legFlight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Самолёт'**
+  String get legFlight;
+
+  /// No description provided for @tripDates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Даты поездки'**
+  String get tripDates;
+
+  /// No description provided for @tripDatesPick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать даты'**
+  String get tripDatesPick;
+
+  /// No description provided for @tripDatesClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать даты'**
+  String get tripDatesClear;
+
+  /// No description provided for @tripStages.
+  ///
+  /// In ru, this message translates to:
+  /// **'Порядок городов'**
+  String get tripStages;
+
+  /// No description provided for @tripStagesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждое место относится к ближайшему городу. Маршрут проходит города в этом порядке; между далёкими городами — самолёт.'**
+  String get tripStagesHint;
+
+  /// No description provided for @tripStageAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить город'**
+  String get tripStageAdd;
+
+  /// No description provided for @tripStageName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название города'**
+  String get tripStageName;
+
+  /// No description provided for @tripStagePick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Город рядом с каким местом?'**
+  String get tripStagePick;
+
+  /// No description provided for @presetAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить план поездки по заводам'**
+  String get presetAdd;
+
+  /// No description provided for @presetAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено мест: {n}'**
+  String presetAdded(int n);
+
+  /// No description provided for @docDownload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить в файлы'**
+  String get docDownload;
+
+  /// No description provided for @docDownloadAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать всё (ZIP)'**
+  String get docDownloadAll;
+
+  /// No description provided for @docDownloadFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить файл'**
+  String get docDownloadFailed;
+
+  /// No description provided for @catLocation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место'**
+  String get catLocation;
 }
 
 class _AppLocalizationsDelegate

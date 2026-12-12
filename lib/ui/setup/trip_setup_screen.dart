@@ -112,7 +112,7 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
                   for (final p in c.places)
                     ListTile(
                       key: ValueKey('pick-${p.id}'),
-                      leading: CategoryTile(category: p.category, size: 40),
+                      leading: CategoryTile(category: p.category, size: 40, image: c.placeIcon(p.id)),
                       title: Text(p.name.isEmpty ? l.newPlace : p.name),
                       subtitle: Text(categoryLabel(l, p.category)),
                       onTap: () => Navigator.pop(ctx, p.id),
@@ -133,6 +133,80 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
     final at = await pickPointOnMap(context);
     if (at != null && mounted) await _firstNew(at: at);
   }
+
+  static String _date(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+
+  Future<void> _pickDates() async {
+    final now = DateTime.now();
+    final s = _draft.startDate;
+    final e = _draft.endDate;
+    final r = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 3),
+      initialDateRange: s != null && e != null ? DateTimeRange(start: s, end: e) : null,
+    );
+    if (r != null && mounted) setState(() => _draft = _draft.copyWith(startDate: r.start, endDate: r.end));
+  }
+
+  /// Şehir: listedeki bir yerin noktası + kullanıcının yazdığı ad.
+  Future<void> _addStage() async {
+    final c = context.read<AppController>();
+    final l = AppLocalizations.of(context)!;
+    final id = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.7),
+          child: c.places.isEmpty
+              ? Padding(padding: const EdgeInsets.all(32), child: Text(l.noPlacesYet, textAlign: TextAlign.center))
+              : ListView(shrinkWrap: true, children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: Text(l.tripStagePick, style: Theme.of(ctx).textTheme.titleMedium),
+                  ),
+                  for (final p in c.places)
+                    ListTile(
+                      key: ValueKey('stage-pick-${p.id}'),
+                      leading: CategoryTile(category: p.category, size: 40, image: c.placeIcon(p.id)),
+                      title: Text(p.name.isEmpty ? l.newPlace : p.name),
+                      onTap: () => Navigator.pop(ctx, p.id),
+                    ),
+                ]),
+        ),
+      ),
+    );
+    final p = id == null ? null : c.placeById(id);
+    if (p == null || !mounted) return;
+    final ctl = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.tripStageName),
+        content: TextField(key: const ValueKey('stage-name'), controller: ctl, autofocus: true),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+          FilledButton(
+              key: const ValueKey('stage-name-ok'),
+              onPressed: () => Navigator.pop(ctx, ctl.text.trim()),
+              child: Text(l.save)),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty || !mounted) return;
+    setState(() => _draft = _draft.copyWith(stages: [..._draft.stages, TripStage(name: name, point: (p.lat, p.lng))]));
+  }
+
+  void _moveStage(int i, int delta) {
+    final list = [..._draft.stages];
+    final x = list.removeAt(i);
+    list.insert(i + delta, x);
+    setState(() => _draft = _draft.copyWith(stages: list));
+  }
+
+  void _removeStage(int i) => setState(() => _draft = _draft.copyWith(stages: [..._draft.stages]..removeAt(i)));
 
   Future<void> _save() async {
     await context.read<AppController>().saveTrip(_draft);
@@ -232,7 +306,7 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
             key: const ValueKey('first-selected'),
             margin: const EdgeInsets.only(bottom: 12),
             child: ListTile(
-              leading: CategoryTile(category: first.category, size: 40),
+              leading: CategoryTile(category: first.category, size: 40, image: c.placeIcon(first.id)),
               title: Text(first.name.isEmpty ? l.newPlace : first.name),
               subtitle: Text(categoryLabel(l, first.category)),
             ),
@@ -257,6 +331,66 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
             label: Text(l.firstOnMap),
           ),
         ]),
+        section(l.tripDates),
+        Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          OutlinedButton.icon(
+            key: const ValueKey('trip-dates'),
+            onPressed: _pickDates,
+            icon: const Icon(LucideIcons.calendarDays),
+            label: Text(_draft.startDate == null || _draft.endDate == null
+                ? l.tripDatesPick
+                : '${_date(_draft.startDate!)} – ${_date(_draft.endDate!)}'),
+          ),
+          if (_draft.startDate != null)
+            TextButton(
+              key: const ValueKey('trip-dates-clear'),
+              onPressed: () => setState(() => _draft = _draft.copyWith(clearDates: true)),
+              child: Text(l.tripDatesClear),
+            ),
+        ]),
+        section(l.tripStages),
+        Text(l.tripStagesHint, style: text.bodySmall?.copyWith(color: kGrey)),
+        const SizedBox(height: 8),
+        for (final (i, st) in _draft.stages.indexed)
+          Card(
+            key: ValueKey('stage-$i'),
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              leading: CircleAvatar(
+                radius: 16,
+                backgroundColor: kBlue,
+                child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              ),
+              title: Text(st.name),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(
+                  key: ValueKey('stage-up-$i'),
+                  onPressed: i == 0 ? null : () => _moveStage(i, -1),
+                  icon: const Icon(LucideIcons.chevronUp),
+                ),
+                IconButton(
+                  key: ValueKey('stage-down-$i'),
+                  onPressed: i == _draft.stages.length - 1 ? null : () => _moveStage(i, 1),
+                  icon: const Icon(LucideIcons.chevronDown),
+                ),
+                IconButton(
+                  key: ValueKey('stage-del-$i'),
+                  tooltip: l.delete,
+                  onPressed: () => _removeStage(i),
+                  icon: const Icon(LucideIcons.trash2, color: kGrey),
+                ),
+              ]),
+            ),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const ValueKey('stage-add'),
+            onPressed: _addStage,
+            icon: const Icon(LucideIcons.plus),
+            label: Text(l.tripStageAdd),
+          ),
+        ),
       ]),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -273,7 +407,7 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
             Expanded(
               child: FilledButton(
                 key: const ValueKey('setup-save'),
-                onPressed: arrival == null && first == null ? null : _save,
+                onPressed: arrival == null && first == null && _draft.stages.isEmpty && _draft.startDate == null ? null : _save,
                 child: Text(l.save),
               ),
             ),

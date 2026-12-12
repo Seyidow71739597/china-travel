@@ -79,11 +79,15 @@ class DayPlan {
   final int dayIndex;
   final List<PlannedStop> stops;
 
-  const DayPlan({required this.dayIndex, required this.stops});
+  /// Gezi şehri sırası ([TripSettings.stages] indeksi); şehir sırası yoksa null.
+  final int? stage;
+
+  const DayPlan({required this.dayIndex, required this.stops, this.stage});
 
   Map<String, dynamic> toJson() => {
         'dayIndex': dayIndex,
         'stops': stops.map((s) => s.toJson()).toList(),
+        if (stage != null) 'stage': stage,
       };
 
   factory DayPlan.fromJson(Map<String, dynamic> j) => DayPlan(
@@ -91,6 +95,7 @@ class DayPlan {
         stops: ((j['stops'] as List?) ?? const [])
             .map((e) => PlannedStop.fromJson(e as Map<String, dynamic>))
             .toList(),
+        stage: (j['stage'] as num?)?.toInt(),
       );
 }
 

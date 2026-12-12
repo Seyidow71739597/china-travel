@@ -115,6 +115,23 @@ void main() {
     expect(c.places.single.website, 'fabrik1.cn');
   });
 
+  testWidgets('yer ekle: kategori seçilmezse «Ýer» (konum)', (t) async {
+    final c = await controller();
+    await pump(t, c);
+    await t.tap(find.text('Ýer goş').first);
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('link-field')), '30.27,120.15');
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('link-apply')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Google Maps (Hytaý)'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('name-field')), 'Ýer 1');
+    await t.tap(find.text('Ýatda sakla'));
+    await t.pumpAndSettle();
+    expect(c.places.single.category, PlaceCategory.location);
+  });
+
   testWidgets('yer detayı: site düzenlenir, aç butonu görünür', (t) async {
     final c = await controller();
     await c.addPlace(const Place(id: 'A', name: 'Bazar A', lat: 30.1, lng: 120.0));
@@ -338,8 +355,8 @@ void main() {
     await pump(t, c);
     await t.tap(find.byKey(const ValueKey('open-settings')));
     await t.pumpAndSettle();
-    await t.dragUntilVisible(find.byKey(const ValueKey('storage-card')), find.byType(Scrollable).first,
-        const Offset(0, -200));
+    await t.dragUntilVisible(
+        find.byKey(const ValueKey('storage-card')), find.byType(Scrollable).first, const Offset(0, -200));
     for (var i = 0; i < 4; i++) {
       // dosya kontrolü gerçek disk işlemi: sırayla tamamlansın
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));

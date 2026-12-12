@@ -12,11 +12,15 @@ class Leg {
   /// true ise Google yerine kuş uçuşu tahminden hesaplandı.
   final bool estimated;
 
+  /// Şehirler arası uçuş (süre ve mesafe tahmin, çizgi düz).
+  final bool flight;
+
   const Leg({
     required this.durationSec,
     required this.distanceM,
     this.polyline = const [],
     this.estimated = false,
+    this.flight = false,
   });
 
   int get minutes => (durationSec / 60).round();
@@ -26,6 +30,7 @@ class Leg {
         'distanceM': distanceM,
         'polyline': [for (final p in polyline) [p.$1, p.$2]],
         'estimated': estimated,
+        if (flight) 'flight': true,
       };
 
   factory Leg.fromJson(Map<String, dynamic> j) => Leg(
@@ -36,5 +41,6 @@ class Leg {
             ((p[0] as num).toDouble(), (p[1] as num).toDouble()),
         ],
         estimated: (j['estimated'] as bool?) ?? false,
+        flight: (j['flight'] as bool?) ?? false,
       );
 }

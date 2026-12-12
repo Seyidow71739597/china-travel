@@ -29,6 +29,10 @@ class Place {
   final String addressZh;
   final String phone;
 
+  /// Sitenin ikonu (uygulama klasöründe) ve hangi site için indirildiği; ikon yoksa boş.
+  final String iconPath;
+  final String iconSite;
+
   const Place({
     required this.id,
     required this.name,
@@ -46,6 +50,8 @@ class Place {
     this.addressEn = '',
     this.addressZh = '',
     this.phone = '',
+    this.iconPath = '',
+    this.iconSite = '',
   });
 
   Place copyWith({
@@ -64,6 +70,8 @@ class Place {
     String? addressEn,
     String? addressZh,
     String? phone,
+    String? iconPath,
+    String? iconSite,
   }) =>
       Place(
         id: id,
@@ -82,6 +90,8 @@ class Place {
         addressEn: addressEn ?? this.addressEn,
         addressZh: addressZh ?? this.addressZh,
         phone: phone ?? this.phone,
+        iconPath: iconPath ?? this.iconPath,
+        iconSite: iconSite ?? this.iconSite,
       );
 
   Map<String, dynamic> toJson() => {
@@ -101,6 +111,8 @@ class Place {
         'addressEn': addressEn,
         'addressZh': addressZh,
         'phone': phone,
+        'iconPath': iconPath,
+        'iconSite': iconSite,
       };
 
   factory Place.fromJson(Map<String, dynamic> j) => Place(
@@ -120,5 +132,7 @@ class Place {
         addressEn: (j['addressEn'] as String?) ?? '',
         addressZh: (j['addressZh'] as String?) ?? '',
         phone: (j['phone'] as String?) ?? '',
+        iconPath: (j['iconPath'] as String?) ?? '',
+        iconSite: (j['iconSite'] as String?) ?? '',
       );
 }

@@ -270,7 +270,12 @@ class _HomeScreenState extends State<HomeScreen> {
       final planned = {for (final s in stops) s.placeId};
       for (final p in c.places.where((p) => p.visited && !planned.contains(p.id))) {
         pins.add(MapPin(
-            id: p.id, point: (p.lat, p.lng), icon: categoryIcon(p.category), done: true, dimmed: _dim(p.category)));
+            id: p.id,
+            point: (p.lat, p.lng),
+            icon: categoryIcon(p.category),
+            image: c.placeIcon(p.id),
+            done: true,
+            dimmed: _dim(p.category)));
       }
     } else {
       for (final p in c.places) {
@@ -278,6 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
             id: p.id,
             point: (p.lat, p.lng),
             icon: categoryIcon(p.category),
+            image: c.placeIcon(p.id),
             done: p.visited,
             dimmed: _dim(p.category)));
       }
@@ -288,7 +294,11 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_showArrival && arrival != null && first != null) {
       pins.add(MapPin(id: '__airport', point: arrival, icon: LucideIcons.planeLanding, isStart: true));
       if (!pins.any((p) => p.id == first.id)) {
-        pins.add(MapPin(id: first.id, point: (first.lat, first.lng), icon: categoryIcon(first.category)));
+        pins.add(MapPin(
+            id: first.id,
+            point: (first.lat, first.lng),
+            icon: categoryIcon(first.category),
+            image: c.placeIcon(first.id)));
       }
       final leg = c.arrivalLeg;
       lines.add(MapLine(leg != null && leg.polyline.length > 1 ? leg.polyline : [arrival, (first.lat, first.lng)],
@@ -764,7 +774,7 @@ class _Sheet extends StatelessWidget {
             for (final p in c.places)
               ListTile(
                 key: ValueKey('start-place-${p.id}'),
-                leading: CategoryTile(category: p.category, size: 40),
+                leading: CategoryTile(category: p.category, size: 40, image: c.placeIcon(p.id)),
                 title: Text(p.name.isEmpty ? l.newPlace : p.name),
                 subtitle: Text(categoryLabel(l, p.category)),
                 onTap: () => Navigator.pop(ctx, p.id),
@@ -813,6 +823,7 @@ class _Sheet extends StatelessWidget {
     final rows = <Widget>[];
     if (stops.isNotEmpty) {
       final items = <TimelineStop>[];
+      final sections = plan == null ? const <String, String>{} : stageSections(plan, c.trip);
       for (final (i, st) in stops.indexed) {
         final p = c.placeById(st.placeId);
         if (p == null) continue;
@@ -820,9 +831,12 @@ class _Sheet extends StatelessWidget {
         items.add(TimelineStop(
           number: i + 1,
           category: p.category,
+          image: c.placeIcon(p.id),
           title: p.name.isEmpty ? l.newPlace : p.name,
           subtitle: '${categoryLabel(l, p.category)} · ${reasonText(l, st.reason, prev?.name)}',
           legBefore: legText(l, st.legFromPrev),
+          flight: st.legFromPrev.flight,
+          section: sections[st.placeId],
           onTap: () => onOpen(p.id),
           onGo: () => c.openNavigation(p),
           id: p.id,
@@ -851,6 +865,7 @@ class _Sheet extends StatelessWidget {
           p,
           StopRow(
             category: p.category,
+            image: c.placeIcon(p.id),
             title: p.name.isEmpty ? l.newPlace : p.name,
             subtitle: '${categoryLabel(l, p.category)} · ${l.visited}',
             visited: true,
@@ -865,6 +880,7 @@ class _Sheet extends StatelessWidget {
           p,
           StopRow(
             category: p.category,
+            image: c.placeIcon(p.id),
             title: p.name.isEmpty ? l.newPlace : p.name,
             subtitle: p.visited
                 ? '${categoryLabel(l, p.category)} · ${l.visited}'
@@ -1212,7 +1228,11 @@ class _RegionCard extends StatelessWidget {
                       key: ValueKey('region-place-${p.id}'),
                       dense: true,
                       contentPadding: const EdgeInsets.only(right: 8),
-                      leading: CategoryTile(category: p.category, size: 32, muted: p.visited),
+                      leading: CategoryTile(
+                          category: p.category,
+                          size: 32,
+                          muted: p.visited,
+                          image: context.read<AppController>().placeIcon(p.id)),
                       title: Text(p.name.isEmpty ? l.newPlace : p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                       subtitle: Text(categoryLabel(l, p.category)),
                       onTap: () => onPlace(p.id),
@@ -1329,7 +1349,7 @@ class _PinCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Stack(clipBehavior: Clip.none, children: [
-                  CategoryTile(category: place.category, size: 44, muted: place.visited),
+                  CategoryTile(category: place.category, size: 44, muted: place.visited, image: c.placeIcon(place.id)),
                   if (stop != null)
                     Positioned(
                       right: -4,

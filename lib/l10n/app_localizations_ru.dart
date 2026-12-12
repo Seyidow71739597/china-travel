@@ -2254,4 +2254,94 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get trCameraError => 'Камера недоступна';
+
+  @override
+  String get qiImport => 'Вопросы из документа';
+
+  @override
+  String get qiTitle => 'Проверьте вопросы';
+
+  @override
+  String get qiHint =>
+      'Добавятся только отмеченные вопросы. Название слайда станет меткой вопроса.';
+
+  @override
+  String get qiExists => 'Уже есть';
+
+  @override
+  String get qiAll => 'Отметить все';
+
+  @override
+  String get qiNone => 'Снять все';
+
+  @override
+  String qiAdd(int n) {
+    return 'Добавить вопросов: $n';
+  }
+
+  @override
+  String qiAdded(int n) {
+    return 'Добавлено вопросов: $n';
+  }
+
+  @override
+  String get qiNotPptx => 'Выберите файл PowerPoint (.pptx).';
+
+  @override
+  String get qiUnreadable => 'Файл не читается или повреждён.';
+
+  @override
+  String get qiNoQuestions =>
+      'В файле нет таблицы со столбцом «Вопрос» или «Sorag».';
+
+  @override
+  String get warnBeyondEndDate => 'Маршрут не помещается в даты поездки';
+
+  @override
+  String get legFlight => 'Самолёт';
+
+  @override
+  String get tripDates => 'Даты поездки';
+
+  @override
+  String get tripDatesPick => 'Выбрать даты';
+
+  @override
+  String get tripDatesClear => 'Убрать даты';
+
+  @override
+  String get tripStages => 'Порядок городов';
+
+  @override
+  String get tripStagesHint =>
+      'Каждое место относится к ближайшему городу. Маршрут проходит города в этом порядке; между далёкими городами — самолёт.';
+
+  @override
+  String get tripStageAdd => 'Добавить город';
+
+  @override
+  String get tripStageName => 'Название города';
+
+  @override
+  String get tripStagePick => 'Город рядом с каким местом?';
+
+  @override
+  String get presetAdd => 'Добавить план поездки по заводам';
+
+  @override
+  String presetAdded(int n) {
+    return 'Добавлено мест: $n';
+  }
+
+  @override
+  String get docDownload => 'Сохранить в файлы';
+
+  @override
+  String get docDownloadAll => 'Скачать всё (ZIP)';
+
+  @override
+  String get docDownloadFailed => 'Не удалось сохранить файл';
+
+  @override
+  String get catLocation => 'Место';
 }

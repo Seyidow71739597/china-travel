@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,9 +12,13 @@ import '../theme.dart';
 class TimelineStop {
   final int number;
   final PlaceCategory category;
+  final Uint8List? image;
   final String title;
   final String subtitle;
   final String? legBefore;
+
+  /// Önceki noktadan buraya uçuş (çizgide uçak simgesi).
+  final bool flight;
   final VoidCallback onTap;
   final VoidCallback onGo;
 
@@ -23,18 +29,24 @@ class TimelineStop {
 
   /// Satırı saran isteğe bağlı bileşen (ör. kaydırarak silme).
   final Widget Function(Widget child)? wrap;
+
+  /// Bu duraktan önce gösterilecek şehir başlığı («2 · Pekin · 18.12–19.12»); yoksa null.
+  final String? section;
   const TimelineStop({
     required this.number,
     required this.category,
+    this.image,
     required this.title,
     required this.subtitle,
     required this.legBefore,
+    this.flight = false,
     required this.onTap,
     required this.onGo,
     required this.id,
     required this.onToggleVisited,
     this.visited = false,
     this.wrap,
+    this.section,
   });
 }
 
@@ -64,7 +76,20 @@ class PlanTimeline extends StatelessWidget {
     }
     for (var i = 0; i < stops.length; i++) {
       final s = stops[i];
-      if (i > 0 || startLabel != null) children.add(_connector(text, s.legBefore));
+      if (s.section != null) {
+        children.add(Padding(
+          key: ValueKey('stage-head-$i'),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+          child: Row(children: [
+            const Icon(LucideIcons.building2, size: 18, color: kBlue),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(s.section!, style: text.titleSmall?.copyWith(color: kBlue, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+        ));
+      }
+      if (i > 0 || startLabel != null) children.add(_connector(text, s.legBefore, flight: s.flight));
       final row = InkWell(
         onTap: s.onTap,
         child: _node(
@@ -74,7 +99,7 @@ class PlanTimeline extends StatelessWidget {
                 style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
           ),
           body: Row(children: [
-            CategoryTile(category: s.category, size: 38, muted: s.visited),
+            CategoryTile(category: s.category, size: 38, muted: s.visited, image: s.image),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -126,7 +151,7 @@ class PlanTimeline extends StatelessWidget {
       );
 
   /// İki nokta arasındaki dikey çizgi; yanında yol bilgisi.
-  Widget _connector(TextTheme text, String? leg) => Padding(
+  Widget _connector(TextTheme text, String? leg, {bool flight = false}) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: SizedBox(
           height: 40,
@@ -137,7 +162,7 @@ class PlanTimeline extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             if (leg != null) ...[
-              const Icon(LucideIcons.arrowDown, size: 14, color: kGrey),
+              Icon(flight ? LucideIcons.plane : LucideIcons.arrowDown, size: 14, color: flight ? kBlue : kGrey),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(leg,

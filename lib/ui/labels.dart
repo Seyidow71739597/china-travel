@@ -9,6 +9,7 @@ import '../models/plan.dart';
 import '../models/plan_codes.dart';
 import '../models/procurement.dart';
 import '../models/qa.dart';
+import '../models/trip.dart';
 import '../services/answer_import.dart';
 import '../services/docx/questionnaire_docx.dart';
 import '../services/library_search.dart';
@@ -19,6 +20,7 @@ import 'files/file_format.dart';
 /// Servislerin ürettiği kodları ve sayıları seçili dile çevirir.
 
 String categoryLabel(AppLocalizations l, PlaceCategory c) => switch (c) {
+      PlaceCategory.location => l.catLocation,
       PlaceCategory.factory => l.catFactory,
       PlaceCategory.bazaar => l.catBazaar,
       PlaceCategory.market => l.catMarket,
@@ -29,17 +31,19 @@ String categoryLabel(AppLocalizations l, PlaceCategory c) => switch (c) {
     };
 
 IconData categoryIcon(PlaceCategory c) => switch (c) {
+      PlaceCategory.location => LucideIcons.mapPin,
       PlaceCategory.factory => LucideIcons.factory,
       PlaceCategory.bazaar => LucideIcons.store,
       PlaceCategory.market => LucideIcons.shoppingBasket,
       PlaceCategory.restaurant => LucideIcons.utensils,
       PlaceCategory.office => LucideIcons.building2,
       PlaceCategory.hotel => LucideIcons.bedDouble,
-      PlaceCategory.other => LucideIcons.mapPin,
+      PlaceCategory.other => LucideIcons.ellipsis,
     };
 
 /// Kategori rengi: ikon bu renkte, kutucuk zemini bunun açığı.
 Color categoryColor(PlaceCategory c) => switch (c) {
+      PlaceCategory.location => const Color(0xFF0284C7), // gök mavi
       PlaceCategory.factory => const Color(0xFF7C3AED), // mor
       PlaceCategory.bazaar => const Color(0xFFEA580C), // turuncu
       PlaceCategory.market => const Color(0xFF16A34A), // yeşil
@@ -62,7 +66,8 @@ String reasonText(AppLocalizations l, StopReason r, String? prevName) => switch 
 String? legText(AppLocalizations l, Leg leg) {
   if (leg.durationSec == 0 && leg.distanceM == 0) return null;
   final approx = leg.estimated ? '≈' : '';
-  return '$approx${formatDistance(l, leg.distanceM)} · $approx${formatDuration(l, leg.durationSec)}';
+  final text = '$approx${formatDistance(l, leg.distanceM)} · $approx${formatDuration(l, leg.durationSec)}';
+  return leg.flight ? '${l.legFlight} · $text' : text;
 }
 
 String warningLabel(AppLocalizations l, PlanWarning w) => switch (w) {
@@ -73,6 +78,7 @@ String warningLabel(AppLocalizations l, PlanWarning w) => switch (w) {
       PlanWarning.noLocation => l.warnNoLocation,
       PlanWarning.farFromStart => l.warnFarFromStart,
       PlanWarning.startAirport => l.warnStartAirport,
+      PlanWarning.beyondEndDate => l.warnBeyondEndDate,
     };
 
 String errorLabel(AppLocalizations l, AppError e) => switch (e) {
@@ -99,6 +105,8 @@ String formatClock(int minuteOfDay) {
 
 String formatDistance(AppLocalizations l, int meters) {
   if (meters < 1000) return l.meters(meters);
+  // 100 km'den uzunda ondalık anlamsız (uçuş: «2950 km»)
+  if (meters >= 100000) return l.kilometers((meters / 1000).round().toString());
   return l.kilometers((meters / 1000).toStringAsFixed(1).replaceAll('.', ','));
 }
 
@@ -394,3 +402,29 @@ String transferErrorText(AppLocalizations l, TransferError e, String? app) => sw
       TransferError.replaceFailed => l.trErrReplace,
       TransferError.cancelled => l.trErrCancelled,
     };
+
+/// Şehir sıralı planda her şehrin ilk durağına başlık: «2 · Pekin · 18.12–19.12» (tarih yoksa yalnız ad).
+/// Anahtar: durağın yer kimliği.
+Map<String, String> stageSections(RoutePlan plan, TripSettings trip) {
+  final out = <String, String>{};
+  String day(int i) {
+    final d = DateTime(trip.startDate!.year, trip.startDate!.month, trip.startDate!.day + i);
+    return '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}';
+  }
+
+  final days = plan.days;
+  for (var i = 0; i < days.length; i++) {
+    final st = days[i].stage;
+    if (st == null || st >= trip.stages.length || days[i].stops.isEmpty) continue;
+    if (i > 0 && days[i - 1].stage == st) continue;
+    var last = i;
+    while (last + 1 < days.length && days[last + 1].stage == st) {
+      last++;
+    }
+    final dates = trip.startDate == null
+        ? ''
+        : ' · ${day(days[i].dayIndex)}${last == i ? '' : '–${day(days[last].dayIndex)}'}';
+    out[days[i].stops.first.placeId] = '${st + 1} · ${trip.stages[st].name}$dates';
+  }
+  return out;
+}

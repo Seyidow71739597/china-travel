@@ -1338,5 +1338,53 @@
   "trErrInvalid": "Это не QR-код переноса China Travel или данные неверны.",
   "trErrReplace": "Не удалось заменить данные; прежние данные восстановлены.",
   "trErrCancelled": "Отменено",
-  "trCameraError": "Камера недоступна"
+  "trCameraError": "Камера недоступна",
+  "qiImport": "Вопросы из документа",
+  "qiTitle": "Проверьте вопросы",
+  "qiHint": "Добавятся только отмеченные вопросы. Название слайда станет меткой вопроса.",
+  "qiExists": "Уже есть",
+  "qiAll": "Отметить все",
+  "qiNone": "Снять все",
+  "qiAdd": "Добавить вопросов: {n}",
+  "@qiAdd": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "qiAdded": "Добавлено вопросов: {n}",
+  "@qiAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "qiNotPptx": "Выберите файл PowerPoint (.pptx).",
+  "qiUnreadable": "Файл не читается или повреждён.",
+  "qiNoQuestions": "В файле нет таблицы со столбцом «Вопрос» или «Sorag».",
+  "warnBeyondEndDate": "Маршрут не помещается в даты поездки",
+  "legFlight": "Самолёт",
+  "tripDates": "Даты поездки",
+  "tripDatesPick": "Выбрать даты",
+  "tripDatesClear": "Убрать даты",
+  "tripStages": "Порядок городов",
+  "tripStagesHint": "Каждое место относится к ближайшему городу. Маршрут проходит города в этом порядке; между далёкими городами — самолёт.",
+  "tripStageAdd": "Добавить город",
+  "tripStageName": "Название города",
+  "tripStagePick": "Город рядом с каким местом?",
+  "presetAdd": "Добавить план поездки по заводам",
+  "presetAdded": "Добавлено мест: {n}",
+  "@presetAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "docDownload": "Сохранить в файлы",
+  "docDownloadAll": "Скачать всё (ZIP)",
+  "docDownloadFailed": "Не удалось сохранить файл",
+  "catLocation": "Место"
 }

@@ -1,5 +1,5 @@
 /// Servislerin ürettiği kodlar. Metne çeviri arayüzde (ARB) yapılır.
-enum PlanWarning { noApiKey, quotaExceeded, connectionError, apiError, noLocation, farFromStart, startAirport }
+enum PlanWarning { noApiKey, quotaExceeded, connectionError, apiError, noLocation, farFromStart, startAirport, beyondEndDate }
 
 enum AppError { invalidKey, quotaExceeded, network, noPlaces, allVisited, other }
 

@@ -168,6 +168,57 @@ class QaController extends ChangeNotifier {
     return t;
   }
 
+  static String _norm(String s) => s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// Kütüphanede (arşiv hariç) aynı metinli soru var mı.
+  bool hasQuestion(String title) {
+    final n = _norm(title);
+    return libraryQuestions.any((q) => _norm(q.title) == n);
+  }
+
+  /// Belgeden onaylanan sorular tek kayıtla eklenir. [items]: (bölüm → etiket, soru metni).
+  /// Aynı adlı grup varsa ona, yoksa yeni gruba. Eklenen soru sayısı.
+  Future<int> importQuestions({
+    required String groupName,
+    required AnswerType type,
+    required List<(String, String)> items,
+  }) async {
+    final name = groupName.trim();
+    final now = _now;
+    String? groupId;
+    if (name.isNotEmpty) {
+      groupId = groups.where((g) => _norm(g.name) == _norm(name)).firstOrNull?.id;
+      if (groupId == null) {
+        final g = QuestionGroup(id: _uuid.v4(), name: name, description: '', createdAt: now, updatedAt: now);
+        groups.add(g);
+        groupId = g.id;
+      }
+    }
+    var order = _nextOrder;
+    var n = 0;
+    for (final (section, text) in items) {
+      if (text.trim().isEmpty) continue;
+      _templates.add(QuestionTemplate(
+        id: _uuid.v4(),
+        title: text.trim(),
+        description: '',
+        type: type,
+        options: const [],
+        groupId: groupId,
+        tags: [if (section.trim().isNotEmpty) section.trim()],
+        priority: QuestionPriority.none,
+        required: false,
+        inLibrary: true,
+        order: order++,
+        createdAt: now,
+        updatedAt: now,
+      ));
+      n++;
+    }
+    await _save();
+    return n;
+  }
+
   /// Sorunun yeni hâli (aynı id). Seçenek ve başlık kuralları [createTemplate] ile aynı.
   /// Boş seçenekler atılır; idsiz (yeni) seçeneğe id verilir.
   List<ChoiceOption> _cleanOptions(List<ChoiceOption> options) => [

@@ -2257,4 +2257,94 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get trCameraError => 'Kamera açylmady';
+
+  @override
+  String get qiImport => 'Resminamadan sorag al';
+
+  @override
+  String get qiTitle => 'Soraglary barlaň';
+
+  @override
+  String get qiHint =>
+      'Diňe bellenen soraglar goşular. Slaýdyň ady soragyň tegi bolar.';
+
+  @override
+  String get qiExists => 'Eýýäm bar';
+
+  @override
+  String get qiAll => 'Hemmesini belle';
+
+  @override
+  String get qiNone => 'Hemmesini aýyr';
+
+  @override
+  String qiAdd(int n) {
+    return '$n soragy goş';
+  }
+
+  @override
+  String qiAdded(int n) {
+    return '$n sorag goşuldy';
+  }
+
+  @override
+  String get qiNotPptx => 'PowerPoint (.pptx) faýlyny saýlaň.';
+
+  @override
+  String get qiUnreadable => 'Faýl okalmady ýa-da zaýalanan.';
+
+  @override
+  String get qiNoQuestions =>
+      'Faýlda «Sorag» ýa-da «Вопрос» sütünli tablisa ýok.';
+
+  @override
+  String get warnBeyondEndDate => 'Rota saparyň senelerine sygmaýar';
+
+  @override
+  String get legFlight => 'Uçar';
+
+  @override
+  String get tripDates => 'Saparyň seneleri';
+
+  @override
+  String get tripDatesPick => 'Seneleri saýla';
+
+  @override
+  String get tripDatesClear => 'Seneleri aýyr';
+
+  @override
+  String get tripStages => 'Şäherleriň tertibi';
+
+  @override
+  String get tripStagesHint =>
+      'Her ýer iň ýakyn şähere degişli. Rota şäherleri şu tertipde geçýär; uzak şäherleriň arasy uçar bilen.';
+
+  @override
+  String get tripStageAdd => 'Şäher goş';
+
+  @override
+  String get tripStageName => 'Şäheriň ady';
+
+  @override
+  String get tripStagePick => 'Şäher haýsy ýeriň ýanynda?';
+
+  @override
+  String get presetAdd => 'Zawod saparyny goş';
+
+  @override
+  String presetAdded(int n) {
+    return '$n ýer goşuldy';
+  }
+
+  @override
+  String get docDownload => 'Faýllara ýükle';
+
+  @override
+  String get docDownloadAll => 'Ählisini ýükle (ZIP)';
+
+  @override
+  String get docDownloadFailed => 'Faýly saklap bolmady';
+
+  @override
+  String get catLocation => 'Ýer';
 }

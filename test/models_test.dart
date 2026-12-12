@@ -69,6 +69,7 @@ void main() {
   test('otel kategorisi adla okunur, diğerlerinden önce Başga sonda', () {
     expect(categoryFromName('hotel'), PlaceCategory.hotel);
     expect(PlaceCategory.values.last, PlaceCategory.other);
+    expect(PlaceCategory.values.first, PlaceCategory.location); // seçicide ilk
   });
 
   test('Leg polyline JSON [[lat,lng]]', () {

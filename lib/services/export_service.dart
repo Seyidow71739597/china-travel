@@ -8,6 +8,16 @@ const docxMime = 'application/vnd.openxmlformats-officedocument.wordprocessingml
 const xlsxMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const pptxMime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 
+/// Telefona kaydederken dosya türü.
+String mimeForExt(String ext) => switch (ext.toLowerCase()) {
+      'pdf' => 'application/pdf',
+      'docx' => docxMime,
+      'xlsx' => xlsxMime,
+      'pptx' => pptxMime,
+      'zip' => 'application/zip',
+      _ => 'application/octet-stream',
+    };
+
 /// Uygulamanın ürettiği dosyalar: uygulama klasörüne yazma, okuma ve telefona kaydetme.
 abstract class ExportService {
   /// Uygulama klasörüne yazar, yolunu döndürür.

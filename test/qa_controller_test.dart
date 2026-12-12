@@ -395,4 +395,37 @@ void main() {
     expect(c.libraryQuestions.map((t) => t.id), [a.id, b.id]);
     expect(c.questionsFor('p1').map((t) => t.title), ['Diňe şu ýer']);
   });
+
+  test('resminamadan import: bir ýazgy, täze ýa-da şol atly topar, bölüm = tag; boş sorag goşulmaýar', () async {
+    final st = CountingStorage();
+    final c = QaController(storage: st, photos: FakePhotos());
+    await c.load();
+    final old = await c.createGroup('HIL');
+    final before = st.writes;
+    final n = await c.importQuestions(
+      groupName: ' HIL ',
+      type: AnswerType.longText,
+      items: const [('A. Ýüplük', 'Dtex näçe?'), ('', ' '), ('', 'Kepillik?')],
+    );
+    expect(n, 2);
+    expect(st.writes, before + 1);
+    expect(c.groups, hasLength(1));
+    expect(c.libraryQuestions.map((q) => (q.title, q.tags.join('|'), q.groupId, q.type)), [
+      ('Dtex näçe?', 'A. Ýüplük', old!.id, AnswerType.longText),
+      ('Kepillik?', '', old.id, AnswerType.longText),
+    ]);
+    await c.importQuestions(groupName: 'Towlaýjy', type: AnswerType.shortText, items: const [('', 'TFO?')]);
+    expect(c.groups.map((g) => g.name), ['HIL', 'Towlaýjy']);
+    expect(c.libraryQuestions.last.groupId, c.groups.last.id);
+    final again = QaController(storage: Storage(), photos: FakePhotos());
+    await again.load();
+    expect(again.libraryQuestions, hasLength(3));
+  });
+
+  test('kitaphanada şol bir sorag barmy: boşluk we baş harp hasaba alynmaýar', () async {
+    final c = await qa();
+    await c.createTemplate(title: 'Dtex  näçe?', type: AnswerType.shortText);
+    expect(c.hasQuestion(' dtex näçe? '), isTrue);
+    expect(c.hasQuestion('Kepillik?'), isFalse);
+  });
 }

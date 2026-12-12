@@ -8,6 +8,7 @@ import 'package:travel_planner/l10n/app_localizations.dart';
 import 'package:travel_planner/models/category.dart';
 import 'package:travel_planner/models/leg.dart';
 import 'package:travel_planner/models/place.dart';
+import 'package:travel_planner/models/trip.dart';
 import 'package:travel_planner/services/china_regions.dart';
 import 'package:travel_planner/services/location_service.dart';
 import 'package:travel_planner/state/app_controller.dart';
@@ -115,6 +116,24 @@ void main() {
     final bazarY = t.getTopLeft(find.text('Bazar B')).dy;
     final fabrikY = t.getTopLeft(find.text('Fabrika A')).dy;
     expect(bazarY, lessThan(fabrikY));
+  });
+
+  testWidgets('şäher tertibi: çyzelgede şäher sözbaşy we seneler, uçuş aýagy', (t) async {
+    final c = await controller();
+    await c.addPlace(const Place(id: 'A', name: 'Fabrika A', lat: 31.0, lng: 120.0, category: PlaceCategory.factory));
+    await c.addPlace(const Place(id: 'B', name: 'Fabrika B', lat: 40.1, lng: 116.4, category: PlaceCategory.factory));
+    await c.saveTrip(c.trip.copyWith(
+      stages: const [TripStage(name: 'Pekin', point: (39.9, 116.4)), TripStage(name: 'Changzhou', point: (31.8, 119.9))],
+      startDate: DateTime(2026, 12, 16),
+      endDate: DateTime(2026, 12, 30),
+    ));
+    await pump(t, c);
+    await t.tap(find.text('Rotany hasapla'));
+    await t.pumpAndSettle();
+    expect(find.text('1 · Pekin · 16.12'), findsOneWidget);
+    expect(find.text('2 · Changzhou · 17.12'), findsOneWidget);
+    expect(find.textContaining('Uçar · '), findsNWidgets(2));
+    expect(t.getTopLeft(find.text('Fabrika B')).dy, lessThan(t.getTopLeft(find.text('Fabrika A')).dy));
   });
 
   testWidgets('anahtarsız + Google yok: Google Maps için VPN bandı', (t) async {

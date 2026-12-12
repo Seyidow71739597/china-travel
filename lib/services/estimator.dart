@@ -25,5 +25,17 @@ class Estimator {
     );
   }
 
+  /// Şehirler arası uçuş: kuş uçuşu mesafe, 3 sa havalimanı + 700 km/sa.
+  static Leg flight(LatLng a, LatLng b) {
+    final straight = haversineMeters(a.$1, a.$2, b.$1, b.$2);
+    return Leg(
+      durationSec: (3 * 3600 + straight / _kmh(700)).round(),
+      distanceM: straight.round(),
+      estimated: true,
+      flight: true,
+      polyline: [a, b],
+    );
+  }
+
   static double _kmh(double kmh) => kmh * 1000 / 3600;
 }

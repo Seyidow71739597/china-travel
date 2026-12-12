@@ -5,6 +5,7 @@ import 'package:travel_planner/models/place.dart';
 import 'package:travel_planner/models/plan.dart';
 import 'package:travel_planner/models/plan_codes.dart';
 import 'package:travel_planner/models/travel_mode.dart';
+import 'package:travel_planner/models/trip.dart';
 import 'package:travel_planner/services/google_client.dart';
 import 'package:travel_planner/services/leg_cache.dart';
 import 'package:travel_planner/services/ors_client.dart';
@@ -188,5 +189,57 @@ void main() {
   test('boş liste → ArgumentError', () {
     expect(() => RoutePlanner(client: FakeClient(), cache: LegCache()).plan([], null, const PlanSettings()),
         throwsArgumentError);
+  });
+
+  group('şäher tertibi', () {
+    // S1 ~40, S2 ~30 (≈1000 km aralyk). Ýerler iň ýakyn şähere düşýär.
+    const s1 = TripStage(name: 'S1', point: (40.0, 120.0));
+    const s2 = TripStage(name: 'S2', point: (30.0, 120.0));
+    final mixed = [p('A', 30.9), p('B', 40.1), p('C', 30.1), p('D', 40.5)];
+
+    test('şäherler berlen tertipde, içinde iň gysga; her şäher täze gün; 300 km-den uzak geçiş uçuş', () async {
+      final plan = await RoutePlanner(client: FakeClient(), cache: LegCache())
+          .plan(mixed, (45.0, 120.0), const PlanSettings(), stages: const [s1, s2]);
+      expect(plan.days.map((d) => (d.stage, d.stops.map((x) => x.placeId).join())), [(0, 'DB'), (1, 'AC')]);
+      final a = plan.days[1].stops.first;
+      expect(a.legFromPrev.flight, isTrue);
+      expect(a.legFromPrev.estimated, isTrue);
+      expect(a.legFromPrev.distanceM, closeTo(1023000, 5000));
+      // 3 sag + 1023 km / 700 km/sag ≈ 268 min; gün 09:00-da başlaýar
+      expect(a.arriveMinute, closeTo(540 + 268, 2));
+      expect(plan.days[1].stops[1].legFromPrev.flight, isFalse);
+      expect(plan.days[0].stops.first.reason, StopReason.nearestToYou);
+      expect(a.reason, StopReason.nearestNext, reason: 'öňki şäheriň soňky ýerinden');
+      expect(plan.days[0].stops.first.legFromPrev.flight, isTrue, reason: 'başlangyçdan 500 km: uçuş');
+    });
+
+    test('ters tertip; ýeri ýok şäher geçilýär', () async {
+      const empty = TripStage(name: 'E', point: (20.0, 100.0));
+      final plan = await RoutePlanner(client: FakeClient(), cache: LegCache())
+          .plan(mixed, (45.0, 120.0), const PlanSettings(), stages: const [s2, empty, s1]);
+      expect(plan.days.map((d) => (d.stage, d.stops.map((x) => x.placeId).join())), [(0, 'AC'), (2, 'BD')]);
+    });
+
+    test('günlük sagat bar bolsa şäheriň içinde hem bölünýär', () async {
+      final plan = await RoutePlanner(client: FakeClient(), cache: LegCache()).plan(
+          [p('B', 40.1, visit: 200), p('D', 40.5, visit: 200)], (40.0, 120.0), const PlanSettings(dailyHours: 4),
+          stages: const [s1]);
+      expect(plan.days.map((d) => (d.dayIndex, d.stage, d.stops.length)), [(0, 0, 1), (1, 0, 1)]);
+    });
+
+    test('günlük sagat berilmedik bolsa şäher planynda gün 8 sagat', () async {
+      final plan = await RoutePlanner(client: FakeClient(), cache: LegCache()).plan(
+          [for (final x in ['P', 'Q', 'R']) p(x, 40.1, visit: 200)], (40.0, 120.0), const PlanSettings(),
+          stages: const [s1]);
+      expect(plan.days.map((d) => d.stops.length), [2, 1]);
+    });
+
+    test('soňky gün gutaryş senesinden geçse duýduryş', () async {
+      Future<RoutePlan> run(DateTime end) => RoutePlanner(client: FakeClient(), cache: LegCache()).plan(
+          mixed, (45.0, 120.0), const PlanSettings(),
+          stages: const [s1, s2], startDate: DateTime(2026, 12, 16), endDate: end);
+      expect((await run(DateTime(2026, 12, 16))).warnings, contains(PlanWarning.beyondEndDate));
+      expect((await run(DateTime(2026, 12, 17))).warnings, isNot(contains(PlanWarning.beyondEndDate)));
+    });
   });
 }

@@ -254,6 +254,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
       appBar: AppBar(
         title: Text(l.library),
         actions: [
+          if (lib.docs.isNotEmpty)
+            IconButton(
+              key: const ValueKey('lib-download-all'),
+              tooltip: l.docDownloadAll,
+              icon: const Icon(LucideIcons.download),
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final ok = await context.read<AppController>().downloadLibraryZip();
+                if (ok == false) return;
+                messenger.showSnackBar(SnackBar(content: Text(ok == null ? l.docDownloadFailed : l.formWordSaved)));
+              },
+            ),
           IconButton(
             key: const ValueKey('view-toggle'),
             tooltip: lib.gridView ? l.listView : l.gridView,

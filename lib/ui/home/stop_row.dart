@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -10,6 +12,7 @@ class StopRow extends StatelessWidget {
   const StopRow({
     super.key,
     required this.category,
+    this.image,
     required this.title,
     required this.subtitle,
     required this.onTap,
@@ -23,6 +26,7 @@ class StopRow extends StatelessWidget {
   final bool visited;
 
   final PlaceCategory category;
+  final Uint8List? image;
   final String title;
   final String subtitle;
   final int? number;
@@ -43,7 +47,7 @@ class StopRow extends StatelessWidget {
             width: 48,
             height: 48,
             child: Stack(clipBehavior: Clip.none, children: [
-              CategoryTile(category: category, muted: visited),
+              CategoryTile(category: category, muted: visited, image: image),
               if (number != null)
                 Positioned(
                   right: 0,

@@ -185,6 +185,8 @@ void main() {
     expect(find.text('ABC prezentasiýa'), findsWidgets);
     expect(find.text('Fabrika görüşmesinde ulanylar'), findsOneWidget);
 
+    await t.ensureVisible(find.byKey(const ValueKey('doc-link')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('doc-link')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('link-place-P')));

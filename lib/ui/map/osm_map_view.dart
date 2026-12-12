@@ -392,7 +392,21 @@ class _OsmMapViewState extends State<OsmMapView> with TickerProviderStateMixin {
                       child: p.label != null
                           ? Text(p.label!,
                               style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700))
-                          : Icon(p.icon, size: 17, color: Colors.white),
+                          : p.image != null
+                              ? Container(
+                                  width: 26,
+                                  height: 26,
+                                  padding: const EdgeInsets.all(3),
+                                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                                  child: ClipOval(
+                                    child: Image.memory(p.image!,
+                                        key: ValueKey('pin-img-${p.id}'),
+                                        fit: BoxFit.contain,
+                                        gaplessPlayback: true,
+                                        errorBuilder: (_, __, ___) => Icon(p.icon, size: 15, color: kNavy)),
+                                  ),
+                                )
+                              : Icon(p.icon, size: 17, color: Colors.white),
                     ),
                   ),
                 ),

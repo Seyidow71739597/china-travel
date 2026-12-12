@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:travel_planner/l10n/app_localizations.dart';
 import 'package:travel_planner/models/category.dart';
 import 'package:travel_planner/models/leg.dart';
@@ -23,6 +24,9 @@ void main() {
     expect(reasonText(tk, StopReason.firstInList, null), 'Sanawda birinji');
     expect(legText(tk, const Leg(durationSec: 720, distanceM: 4100)), '4,1 km · 12 min');
     expect(legText(ru, const Leg(durationSec: 720, distanceM: 4100, estimated: true)), '≈4,1 км · ≈12 мин');
+    const fly = Leg(durationSec: 7 * 3600, distanceM: 2950000, estimated: true, flight: true);
+    expect(legText(tk, fly), startsWith('Uçar · ≈2950 km · ≈7'));
+    expect(warningLabel(ru, PlanWarning.beyondEndDate), 'Маршрут не помещается в даты поездки');
     expect(legText(tk, const Leg(durationSec: 0, distanceM: 0)), isNull);
   });
 
@@ -48,6 +52,10 @@ void main() {
     expect(categoryLabel(ru, PlaceCategory.bazaar), 'Рынок');
     expect(categoryLabel(tk, PlaceCategory.hotel), 'Myhmanhana');
     expect(categoryLabel(ru, PlaceCategory.hotel), 'Гостиница');
+    expect(categoryLabel(tk, PlaceCategory.location), 'Ýer');
+    expect(categoryLabel(ru, PlaceCategory.location), 'Место');
+    expect(categoryIcon(PlaceCategory.location), LucideIcons.mapPin);
+    expect(categoryIcon(PlaceCategory.other), LucideIcons.ellipsis);
     for (final w in PlanWarning.values) {
       expect(warningLabel(tk, w), isNotEmpty);
     }

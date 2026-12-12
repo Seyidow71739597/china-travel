@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -21,13 +22,16 @@ import '../services/geo.dart';
 import '../services/china_regions.dart';
 import '../models/qa.dart';
 import '../services/answer_import.dart';
+import '../services/question_import.dart';
 import '../services/docx/answer_reader.dart';
 import '../services/docx/questionnaire_docx.dart';
 import '../services/export_service.dart';
 import '../services/office/docx_report.dart';
+import '../services/office/pptx_questions.dart';
 import '../services/office/pptx_writer.dart';
 import '../services/office/procurement_reports.dart';
 import '../services/office/xlsx_writer.dart';
+import '../services/favicon_service.dart';
 import '../services/file_service.dart';
 import 'library_controller.dart';
 import 'procurement_controller.dart';
@@ -61,6 +65,9 @@ String navigationUrl(Place p, TravelMode mode) =>
 /// Wideo klasörünün özeti.
 typedef VideoStorage = ({int count, int bytes, int unusedCount, int unusedBytes});
 
+/// Hazır zawod saparı; git'e girmez (tedarikçi planı açık depoda olmasın). Yoksa Sazlamalar'da buton çıkmaz.
+const kTripPresetAsset = 'assets/preset/trip.json';
+
 class AppController extends ChangeNotifier {
   AppController({
     GoogleClient? client,
@@ -80,6 +87,7 @@ class AppController extends ChangeNotifier {
     UpdateInstaller? installer,
     Future<String> Function()? appVersion,
     TransferEngine? transferEngine,
+    FaviconService? favicons,
     Duration onlineRetryDelay = const Duration(seconds: 3),
   })  : _injectedClient = client,
         _onlineRetryDelay = onlineRetryDelay,
@@ -89,6 +97,7 @@ class AppController extends ChangeNotifier {
         _photos = photos ?? DevicePhotoService(),
         _videos = videos ?? DeviceVideoService(),
         _files = files ?? DeviceFileService(),
+        _favicons = favicons,
         _export = export ?? DeviceExportService(),
         _regionsLoader = regionsLoader ?? loadChinaRegions,
         _apiKey = apiKey,
@@ -361,6 +370,33 @@ class AppController extends ChangeNotifier {
     if (f != null) await _files.delete(f.path);
   }
 
+  /// PowerPoint seçtirir ve Soraglar'a alınacak soruları okur. Hiçbir şey kaydedilmez; kopya tutulmaz.
+  /// Seçilmezse null.
+  Future<QuestionImport?> pickQuestionPptx() async {
+    final picked = (await _files.pick()).firstOrNull;
+    if (picked == null) return null;
+    final fileTitle = picked.name.contains('.') ? picked.name.substring(0, picked.name.lastIndexOf('.')) : picked.name;
+    try {
+      if (picked.ext != 'pptx') return QuestionImport(groupName: fileTitle, problem: QuestionImportProblem.notPptx);
+      final bytes = await _export.read(picked.path);
+      final PptxQuestions doc;
+      try {
+        if (bytes == null) throw const FormatException('no bytes');
+        doc = readPptxQuestions(bytes);
+      } on FormatException {
+        return QuestionImport(groupName: fileTitle, problem: QuestionImportProblem.unreadable);
+      }
+      final name = doc.title.isNotEmpty ? doc.title : fileTitle;
+      if (doc.questions.isEmpty) return QuestionImport(groupName: name, problem: QuestionImportProblem.noQuestions);
+      return QuestionImport(groupName: name, items: [
+        for (final q in doc.questions)
+          QuestionImportItem(section: q.section, text: q.text, exists: qa.hasQuestion(q.text)),
+      ]);
+    } finally {
+      await _files.delete(picked.path);
+    }
+  }
+
   /// Foto ekleri (kamera bir, galereýa birnäçe); ýatyrylsa boş.
   Future<List<AnswerAttachment>> pickPhotoAttachments(PhotoSource source) async {
     final now = DateTime.now();
@@ -417,6 +453,33 @@ class AppController extends ChangeNotifier {
   /// Dosyayı telefona kaydettirir (sistem penceresi); vazgeçilirse false.
   Future<bool> saveFileAs(String fileName, Uint8List bytes, String mimeType) =>
       _export.saveAs(fileName, bytes, mimeType);
+
+  /// Kitaphana belgesini telefonun dosyalarına kaydettirir. Okunamazsa null, vazgeçilirse false.
+  Future<bool?> downloadDocument(LibraryDoc d) async {
+    final bytes = await _export.read(d.path);
+    if (bytes == null) return null;
+    return _export.saveAs(d.originalFileName, bytes, mimeForExt(d.ext));
+  }
+
+  /// Bütün Kitaphana tek ZIP olarak (aynı adlar «ad (2).uzantı»). Okunamayan dosya atlanır; hiç yoksa null.
+  Future<bool?> downloadLibraryZip() async {
+    final archive = Archive();
+    final used = <String>{};
+    for (final d in library.docs) {
+      final bytes = await _export.read(d.path);
+      if (bytes == null) continue;
+      var name = d.originalFileName;
+      final dot = name.lastIndexOf('.');
+      final (base, ext) = dot > 0 ? (name.substring(0, dot), name.substring(dot)) : (name, '');
+      for (var i = 2; !used.add(name.toLowerCase()); i++) {
+        name = '$base ($i)$ext';
+      }
+      archive.addFile(ArchiveFile(name, bytes.length, bytes));
+    }
+    if (archive.isEmpty) return null;
+    final zip = Uint8List.fromList(ZipEncoder().encode(archive));
+    return _export.saveAs('Kitaphana.zip', zip, mimeForExt('zip'));
+  }
 
   static const _uuid = Uuid();
   static const _locationTimeout = Duration(seconds: 30);
@@ -534,7 +597,9 @@ class AppController extends ChangeNotifier {
     locationExplained = await _storage.loadSetting('location_explained') == '1';
     await _cache.load();
     await _refreshArrivalLeg();
+    _icons.clear();
     notifyListeners();
+    unawaited(syncPlaceIcons());
   }
 
   // --- Gezi başlangıcı ---
@@ -741,6 +806,70 @@ class AppController extends ChangeNotifier {
   Future<void> addPlace(Place p) async {
     places = [...places, p];
     await _placesChanged();
+    unawaited(syncPlaceIcons());
+  }
+
+  // --- Yerlerin site ikonu ---
+
+  /// null: ikon indirilmez (testler, önizleme); uygulamada main.dart verir.
+  final FaviconService? _favicons;
+  final _icons = <String, Uint8List>{};
+  final _iconFailed = <String>{};
+  Future<void>? _iconJob;
+  var _iconAgain = false;
+
+  /// Yerin site ikonu (baytlar); yoksa null ve kategori ikonu gösterilir.
+  Uint8List? placeIcon(String id) => _icons[id];
+
+  /// Siteli yerlerin ikonlarını eşitler: eksikse indirir, site değiştiyse yeniler, site silindiyse siler.
+  /// Çalışırken yeniden çağrılırsa iş bitince bir tur daha döner.
+  Future<void> syncPlaceIcons() {
+    if (_favicons == null) return Future.value();
+    if (_iconJob != null) {
+      _iconAgain = true;
+      return _iconJob!;
+    }
+    return _iconJob = () async {
+      do {
+        _iconAgain = false;
+        await _syncIconsOnce(_favicons);
+      } while (_iconAgain);
+    }()
+        .whenComplete(() => _iconJob = null);
+  }
+
+  Future<void> _syncIconsOnce(FaviconService service) async {
+    for (final p in [...places]) {
+      final site = p.website.trim();
+      if (p.iconPath.isNotEmpty && p.iconSite == site) {
+        if (!_icons.containsKey(p.id)) {
+          final b = await _export.read(p.iconPath);
+          if (b != null) {
+            _icons[p.id] = b;
+            notifyListeners();
+          }
+        }
+        continue;
+      }
+      Favicon? icon;
+      if (site.isNotEmpty && _iconFailed.add('${p.id}|$site')) icon = await service.fetch(site);
+      if (icon == null && p.iconPath.isEmpty) continue;
+      final cur = placeById(p.id);
+      if (cur == null || cur.website.trim() != site) continue; // bu arada değişti; sonraki tur
+      final path = icon == null ? '' : await _export.writeAppFile(icon.bytes, icon.ext);
+      if (cur.iconPath.isNotEmpty) await _files.delete(cur.iconPath);
+      if (icon == null) {
+        _icons.remove(p.id);
+      } else {
+        _icons[p.id] = icon.bytes;
+        _iconFailed.remove('${p.id}|$site');
+      }
+      places = [
+        for (final x in places) x.id == p.id ? x.copyWith(iconPath: path, iconSite: icon == null ? '' : site) : x
+      ];
+      await _storage.savePlaces(places);
+      notifyListeners();
+    }
   }
 
   /// Gidildi işaretini değiştirir; plan silinmez (yeniden hesapta kalanlar sıralanır).
@@ -774,6 +903,7 @@ class AppController extends ChangeNotifier {
     } else {
       await _placesChanged();
     }
+    if (old?.website != p.website) unawaited(syncPlaceIcons());
   }
 
   Future<void> removePlace(String id) async {
@@ -803,6 +933,57 @@ class AppController extends ChangeNotifier {
         Place(id: _uuid.v4(), name: name, lat: lat, lng: lng, category: cat),
     ];
     await _placesChanged();
+  }
+
+  /// Hazır gezi planı (JSON; koordinatlar WGS-84): yerleri ekler (aynı adlı yer varsa atlar), şehir sırasını,
+  /// tarihleri ve varış havalimanını ayarlar. Eklenen yer sayısı.
+  Future<int> addTripPreset(String source) async {
+    final j = jsonDecode(source) as Map<String, dynamic>;
+    LatLng gcj(Map<String, dynamic> m) {
+      final g = CoordTransform.wgs84ToGcj02((m['lat'] as num).toDouble(), (m['lng'] as num).toDouble());
+      return (g.lat, g.lng);
+    }
+
+    String str(Map<String, dynamic> m, String k) => (m[k] as String?) ?? '';
+    final names = {for (final p in places) p.name.trim().toLowerCase()};
+    final added = <Place>[];
+    for (final m in ((j['places'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
+      final name = str(m, 'name');
+      if (name.isEmpty || !names.add(name.trim().toLowerCase())) continue;
+      final (lat, lng) = gcj(m);
+      added.add(Place(
+        id: _uuid.v4(),
+        name: name,
+        lat: lat,
+        lng: lng,
+        category: categoryFromName(m['category']),
+        visitMinutes: (m['visitMinutes'] as num?)?.toInt() ?? 60,
+        note: str(m, 'note'),
+        website: str(m, 'website'),
+        address: str(m, 'address'),
+        nameEn: str(m, 'nameEn'),
+        nameZh: str(m, 'nameZh'),
+        addressEn: str(m, 'addressEn'),
+        addressZh: str(m, 'addressZh'),
+        phone: str(m, 'phone'),
+      ));
+    }
+    DateTime? day(Object? v) => v is String ? DateTime.tryParse(v) : null;
+    var t = trip.copyWith(
+      stages: [
+        for (final m in ((j['stages'] as List?) ?? const []).cast<Map<String, dynamic>>())
+          TripStage(name: str(m, 'name'), point: gcj(m)),
+      ],
+      startDate: day(j['startDate']),
+      endDate: day(j['endDate']),
+    );
+    final airport = kAirports.where((a) => a.code == j['arrivalCode']).firstOrNull;
+    if (airport != null) t = tripWithAirport(t, airport);
+    places = [...places, ...added];
+    await _storage.savePlaces(places);
+    await saveTrip(t);
+    unawaited(syncPlaceIcons());
+    return added.length;
   }
 
   /// [newIndex]: öğe çıkarıldıktan sonraki yeri (onReorderItem anlamı).
@@ -922,7 +1103,10 @@ class AppController extends ChangeNotifier {
           fallbackStart: trip.arrival,
           firstId: firstDestination?.id,
           // elle seçilen başlangıç her zaman kullanılır
-          inChina: manual != null ? (_) => true : _inChina);
+          inChina: manual != null ? (_) => true : _inChina,
+          stages: trip.stages,
+          startDate: trip.startDate,
+          endDate: trip.endDate);
       if (_signature() == sig) {
         plan = result;
         await _storage.savePlan(result);

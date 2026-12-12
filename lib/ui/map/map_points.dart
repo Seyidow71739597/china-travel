@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 
 import '../../models/leg.dart';
@@ -29,6 +31,9 @@ class MapPin {
   final LatLng point;
   final String? label;
   final IconData icon;
+
+  /// Yerin site ikonu; varsa ve [label] yoksa ikon yerine çizilir.
+  final Uint8List? image;
   final bool isStart;
 
   /// Rotanın son durağı: yeşil çizilir.
@@ -43,6 +48,7 @@ class MapPin {
       {required this.id,
       required this.point,
       required this.icon,
+      this.image,
       this.label,
       this.isStart = false,
       this.isEnd = false,

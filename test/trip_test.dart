@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travel_planner/models/leg.dart';
+import 'package:travel_planner/models/plan.dart';
 import 'package:travel_planner/models/trip.dart';
 import 'package:travel_planner/services/airports.dart';
 import 'package:travel_planner/services/storage.dart';
@@ -56,5 +58,29 @@ void main() {
     final t = await s.loadTrip();
     expect(t.arrivalName, 'X');
     expect(t.setupCompleted, isTrue);
+  });
+
+  test('şäher tertibi we seneler: JSON gidiş-dönüş; köne ýazgy boş', () {
+    final t = TripSettings(
+      stages: const [TripStage(name: 'Huocheng', point: (44.05, 80.87)), TripStage(name: 'Pekin', point: (39.9, 116.4))],
+      startDate: DateTime(2026, 12, 16),
+      endDate: DateTime(2026, 12, 30),
+    );
+    final back = TripSettings.fromJson(jsonDecode(jsonEncode(t.toJson())) as Map<String, dynamic>);
+    expect(back.stages.map((s) => (s.name, s.point)), [('Huocheng', (44.05, 80.87)), ('Pekin', (39.9, 116.4))]);
+    expect((back.startDate, back.endDate), (DateTime(2026, 12, 16), DateTime(2026, 12, 30)));
+    final old = TripSettings.fromJson(const {'arrivalName': 'X'});
+    expect((old.stages.length, old.startDate, old.endDate), (0, null, null));
+    expect(t.copyWith(clearDates: true).startDate, isNull);
+    expect(t.copyWith(stages: const []).stages, isEmpty);
+  });
+
+  test('uçuş aýagy we günüň şäheri JSON-da saklanýar', () {
+    const leg = Leg(durationSec: 3600, distanceM: 2000000, flight: true);
+    expect(Leg.fromJson(jsonDecode(jsonEncode(leg.toJson())) as Map<String, dynamic>).flight, isTrue);
+    expect(Leg.fromJson(const {'durationSec': 1, 'distanceM': 1}).flight, isFalse);
+    const day = DayPlan(dayIndex: 2, stops: [], stage: 1);
+    expect(DayPlan.fromJson(jsonDecode(jsonEncode(day.toJson())) as Map<String, dynamic>).stage, 1);
+    expect(DayPlan.fromJson(const {'dayIndex': 0}).stage, isNull);
   });
 }

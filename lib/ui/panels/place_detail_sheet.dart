@@ -108,7 +108,7 @@ class _PlaceDetailState extends State<_PlaceDetail> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 // 1–2. Ad ve renkli kategori
                 Row(children: [
-                  CategoryTile(category: p.category, size: 56),
+                  CategoryTile(category: p.category, size: 56, image: c.placeIcon(p.id)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: TextField(

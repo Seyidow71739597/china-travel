@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -95,6 +98,49 @@ void main() {
     expect(c.trip.firstDestinationId, 'H');
     expect(c.needsSetup, isFalse);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('kurulum: şäher tertibi (ýerden goş, at, ýokary, poz) we seneler', (t) async {
+    final c = await controller();
+    await c.addPlace(const Place(id: 'F', name: 'Torchgrass', lat: 40.0, lng: 116.4, category: PlaceCategory.factory));
+    await c.saveTrip(c.trip.copyWith(startDate: DateTime(2026, 12, 16), endDate: DateTime(2026, 12, 30)));
+    await pumpApp(t, c, opener());
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle();
+    Future<void> show(String key) async {
+      await t.scrollUntilVisible(find.byKey(ValueKey(key)), 200, scrollable: find.byType(Scrollable).first);
+      await t.pumpAndSettle();
+    }
+
+    await show('trip-dates');
+    expect(find.text('16.12.2026 – 30.12.2026'), findsOneWidget);
+
+    Future<void> addStage(String placeId, String name) async {
+      await show('stage-add');
+      await t.tap(find.byKey(const ValueKey('stage-add')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(ValueKey('stage-pick-$placeId')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const ValueKey('stage-name')), name);
+      await t.tap(find.byKey(const ValueKey('stage-name-ok')));
+      await t.pumpAndSettle();
+    }
+
+    await addStage('H', 'Yiwu');
+    await addStage('F', 'Pekin');
+    await addStage('H', 'Artykmaç');
+    await show('stage-del-2');
+    await t.tap(find.byKey(const ValueKey('stage-del-2')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('stage-up-1')));
+    await t.pumpAndSettle();
+    await show('trip-dates-clear');
+    await t.tap(find.byKey(const ValueKey('trip-dates-clear')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('setup-save')));
+    await t.pumpAndSettle();
+    expect(c.trip.stages.map((s) => (s.name, s.point)), [('Pekin', (40.0, 116.4)), ('Yiwu', (29.3, 120.1))]);
+    expect(c.trip.startDate, isNull);
   });
 
   testWidgets('kurulum: Soňrak bir daha sormaz, hiçbir şey kaydetmez', (t) async {
@@ -229,4 +275,33 @@ void main() {
       expect(find.byType(TripSetupScreen), findsOneWidget);
     });
   });
+
+  testWidgets('Sazlamalar: zawod saparyny goş (taýýar faýl bar bolsa); faýl ýok bolsa düwme ýok', (t) async {
+    const preset = '{"startDate": "2026-12-16", "endDate": "2026-12-30", "arrivalCode": "URC", '
+        '"stages": [{"name": "Beijing", "lat": 39.9, "lng": 116.4}], '
+        '"places": [{"name": "Torchgrass", "category": "factory", "lat": 40.0, "lng": 116.4}]}';
+    final c = await controller(setupDone: true);
+    await pumpApp(t, c, DefaultAssetBundle(bundle: _Bundle({kTripPresetAsset: preset}), child: const SettingsScreen()));
+    await t.scrollUntilVisible(find.byKey(const ValueKey('preset-add')), 200, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.byKey(const ValueKey('preset-add')));
+    await t.pumpAndSettle();
+    expect(find.text('1 ýer goşuldy'), findsOneWidget);
+    expect(c.places.map((p) => p.name), contains('Torchgrass'));
+    expect(c.trip.stages.single.name, 'Beijing');
+
+    await pumpApp(t, c, DefaultAssetBundle(bundle: _Bundle(const {}), child: const SettingsScreen()));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('preset-add')), findsNothing);
+  });
+}
+
+class _Bundle extends CachingAssetBundle {
+  _Bundle(this.files);
+  final Map<String, String> files;
+  @override
+  Future<ByteData> load(String key) async {
+    final f = files[key];
+    if (f == null) throw FlutterError('missing $key');
+    return ByteData.sublistView(Uint8List.fromList(utf8.encode(f)));
+  }
 }

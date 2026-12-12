@@ -15,7 +15,7 @@ import 'category_picker.dart';
 /// Görseldeki «Activity Type» ekranı gibi: arama, link/koordinat, ad, kategori.
 /// [at] verilirse (haritada basılı tutma) nokta hazır gelir. Eklenen yerin id'sini döndürür.
 Future<String?> showAddPlace(BuildContext context,
-        {LatLng? at, PlaceCategory category = PlaceCategory.other}) =>
+        {LatLng? at, PlaceCategory category = PlaceCategory.location}) =>
     showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,

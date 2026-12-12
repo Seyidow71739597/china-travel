@@ -12,6 +12,7 @@ import 'group_manager_screen.dart';
 import 'qa_widgets.dart';
 import 'qa_overview.dart';
 import 'question_editor_screen.dart';
+import 'question_import_screen.dart';
 
 /// Soraglar sekmesi: soru kütüphanesi, bütün duşuşyklar (genel arama) ve garaşylýan işler.
 class QaScreen extends StatelessWidget {
@@ -129,6 +130,16 @@ class _LibraryTabState extends State<_LibraryTab> {
           onPressed: _edit,
           icon: const Icon(LucideIcons.plus),
           label: Text(l.qaAdd),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: OutlinedButton.icon(
+          key: const ValueKey('qa-import'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+          onPressed: () => startQuestionImport(context),
+          icon: const Icon(LucideIcons.fileInput),
+          label: Text(l.qiImport),
         ),
       ),
       if (qa.groups.isNotEmpty || tags.isNotEmpty)

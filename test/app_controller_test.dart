@@ -200,6 +200,44 @@ void main() {
     expect(c.plan, isNotNull);
   });
 
+  test('şäher tertibi plana geçýär: şäherler tertipde, gün şäheri bellenýär', () async {
+    final c = await make();
+    await c.addPlace(p('A', 30.9));
+    await c.addPlace(p('B', 40.1));
+    await c.saveTrip(c.trip.copyWith(stages: const [
+      TripStage(name: 'Demirgazyk', point: (40.0, 120.0)),
+      TripStage(name: 'Günorta', point: (31.0, 120.0)),
+    ], startDate: DateTime(2026, 12, 16), endDate: DateTime(2026, 12, 16)));
+    await c.planRoute();
+    expect(c.plan!.days.map((d) => (d.stage, d.stops.single.placeId)), [(0, 'B'), (1, 'A')]);
+    expect(c.plan!.warnings, contains(PlanWarning.beyondEndDate));
+  });
+
+  test('zawod saparynyň taýýar planı: ýerler (GCJ-02), şäherler, seneler, gelýän howa menzili; gaýtalanmaýar', () async {
+    final c = await make();
+    await c.addPlace(p('Bar', 30.0));
+    const preset = """{
+      "startDate": "2026-12-16", "endDate": "2026-12-30", "arrivalCode": "URC",
+      "stages": [{"name": "Huocheng", "lat": 44.05, "lng": 80.87}, {"name": "Beijing", "lat": 39.90, "lng": 116.40}],
+      "places": [
+        {"name": "Winming", "category": "factory", "lat": 44.05, "lng": 80.87, "note": "salgy anyklanmaly",
+         "website": "", "nameEn": "Winming", "addressEn": "Huocheng", "visitMinutes": 120},
+        {"name": "Bar", "category": "other", "lat": 1, "lng": 1}
+      ]
+    }""";
+    expect(await c.addTripPreset(preset), 1);
+    final w = c.places.firstWhere((x) => x.name == 'Winming');
+    expect((w.category, w.note, w.visitMinutes, w.addressEn), (PlaceCategory.factory, 'salgy anyklanmaly', 120, 'Huocheng'));
+    expect(w.lat, isNot(44.05), reason: 'WGS-84 → GCJ-02');
+    expect(w.lat, closeTo(44.05, 0.01));
+    expect(c.trip.stages.map((s) => s.name), ['Huocheng', 'Beijing']);
+    expect(c.trip.stages.first.point.$1, closeTo(44.05, 0.01));
+    expect((c.trip.startDate, c.trip.endDate), (DateTime(2026, 12, 16), DateTime(2026, 12, 30)));
+    expect(c.trip.arrivalCode, 'URC');
+    expect(await c.addTripPreset(preset), 0);
+    expect(c.places.where((x) => x.name == 'Winming'), hasLength(1));
+  });
+
   test('ad/not/kategori değişince plan kalır; süre değişince silinir', () async {
     final c = await make();
     await c.addPlace(p('A', 30.9));

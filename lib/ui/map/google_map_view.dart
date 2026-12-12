@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -305,7 +306,9 @@ class _GoogleMapViewState extends State<GoogleMapView> with TickerProviderStateM
       ));
     }
     for (final p in widget.pins) {
-      final key = '${p.label ?? ''}|${p.icon.codePoint}|${p.isStart}|${p.isEnd}|${p.done}';
+      final img = p.label == null ? p.image : null;
+      final key = '${p.label ?? ''}|${p.icon.codePoint}|${p.isStart}|${p.isEnd}|${p.done}'
+          '|${img == null ? '' : '${p.id}:${identityHashCode(img)}'}';
       final icon = _icons[key] ??= await _pinBitmap(p);
       out.add(gm.Marker(
         markerId: gm.MarkerId(p.id),
@@ -365,8 +368,21 @@ class _GoogleMapViewState extends State<GoogleMapView> with TickerProviderStateM
     final rec = ui.PictureRecorder();
     final canvas = Canvas(rec);
     canvas.drawCircle(center, size / 2, Paint()..color = Colors.white);
-    canvas.drawCircle(
-        center, size / 2 - 7, Paint()..color = p.isStart ? kBlue : (p.done ? kGrey : (p.isEnd ? kEndColor : kNavy)));
+    final ring = p.isStart ? kBlue : (p.done ? kGrey : (p.isEnd ? kEndColor : kNavy));
+    canvas.drawCircle(center, size / 2 - 7, Paint()..color = ring);
+    final image = p.label == null && p.image != null ? await _decode(p.image!, 56) : null;
+    if (image != null) {
+      // site ikonu: renkli halka içinde beyaz daire, ortasında resim
+      canvas.drawCircle(center, size / 2 - 14, Paint()..color = Colors.white);
+      const box = 56.0;
+      paintImage(
+          canvas: canvas,
+          rect: Rect.fromCenter(center: center, width: box, height: box),
+          image: image,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium);
+      return _encode(rec, size);
+    }
     final tp = TextPainter(
       textDirection: TextDirection.ltr,
       text: p.label != null
@@ -378,9 +394,23 @@ class _GoogleMapViewState extends State<GoogleMapView> with TickerProviderStateM
                   fontFamily: p.icon.fontFamily, package: p.icon.fontPackage, fontSize: 50, color: Colors.white)),
     )..layout();
     tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+    return _encode(rec, size);
+  }
+
+  static Future<gm.BitmapDescriptor> _encode(ui.PictureRecorder rec, double size) async {
     final img = await rec.endRecording().toImage(size.toInt(), size.toInt());
     final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
     return gm.BitmapDescriptor.bytes(bytes!.buffer.asUint8List(), width: 34, height: 34);
+  }
+
+  /// Site ikonunu çözer; bozuksa null (kategori ikonu çizilir).
+  static Future<ui.Image?> _decode(Uint8List bytes, int px) async {
+    try {
+      final codec = await ui.instantiateImageCodec(bytes, targetWidth: px);
+      return (await codec.getNextFrame()).image;
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
