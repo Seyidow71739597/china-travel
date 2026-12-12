@@ -212,9 +212,13 @@ class _VisitScreenState extends State<VisitScreen> {
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
-                  Icon(LucideIcons.mapPin, size: 18, color: kGrey),
+                  // yersiz görüşmede yer adı yerine görüşmenin adı
+                  Icon(v.locationId.isEmpty ? LucideIcons.briefcaseBusiness : LucideIcons.mapPin,
+                      size: 18, color: kGrey),
                   const SizedBox(width: 6),
-                  Expanded(child: Text(v.locationName, style: text.titleMedium)),
+                  Expanded(
+                      child: Text(v.locationId.isEmpty ? (v.title.isEmpty ? l.visitUntitled : v.title) : v.locationName,
+                          style: text.titleMedium)),
                   QaBadge(label: visitStatusLabel(l, v.status), color: color),
                 ]),
                 const SizedBox(height: 4),
@@ -246,6 +250,11 @@ class _VisitScreenState extends State<VisitScreen> {
                   QaBadge(label: l.sumAnswered(p.answered), color: const Color(0xFF10B981)),
                   QaBadge(label: l.sumNa(p.notApplicable)),
                   QaBadge(label: l.sumUnanswered(p.unanswered), color: const Color(0xFFDC2626)),
+                  if (v.questions.any((q) => q.hasCriteria))
+                    QaBadge(
+                        key: const ValueKey('visit-verdicts'),
+                        label: l.verdictCounts(p.accepted, p.rejected),
+                        color: const Color(0xFF16A34A)),
                   if (p.followUps > 0) QaBadge(label: l.sumFollowUps(p.followUps), color: const Color(0xFFF59E0B)),
                   if (p.photos > 0) QaBadge(label: l.sumPhotos(p.photos), color: kBlue, icon: LucideIcons.image),
                   if (p.documents > 0) QaBadge(label: l.sumDocs(p.documents), color: kBlue, icon: LucideIcons.fileText),
@@ -552,6 +561,18 @@ class _AnswerCardState extends State<_AnswerCard> {
               padding: const EdgeInsets.only(left: 30, top: 2),
               child: Text(q.description, style: text.bodySmall?.copyWith(color: kGrey)),
             ),
+          if (q.hasCriteria)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: CriteriaTable(
+                keyPrefix: k,
+                reject: q.reject,
+                accept: q.accept,
+                verdict: a.verdict,
+                onPick:
+                    locked ? null : (x) => widget.save(_qa.setVerdict(_vid, _qid, a.verdict == x ? Verdict.none : x)),
+              ),
+            ),
           const SizedBox(height: 10),
           // kilitliyken cevap görünür ama değiştirilemez
           Builder(builder: (_) {
@@ -677,6 +698,78 @@ class _AnswerCardState extends State<_AnswerCard> {
                 ),
               ),
             ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Sunumdaki tablo satırı gibi: yan yana kırmızı ✗ ve yeşil ✓ hücreleri; dokunulan hücre seçilir.
+class CriteriaTable extends StatelessWidget {
+  const CriteriaTable(
+      {super.key,
+      required this.keyPrefix,
+      required this.reject,
+      required this.accept,
+      required this.verdict,
+      required this.onPick});
+
+  final String keyPrefix;
+  final String reject;
+  final String accept;
+  final Verdict verdict;
+
+  /// null: kilitli (yalnız gösterilir).
+  final ValueChanged<Verdict>? onPick;
+
+  static const _red = Color(0xFFDC2626), _green = Color(0xFF16A34A);
+
+  Widget _cell(BuildContext context, Verdict v, String head, String body, Color color) {
+    final on = verdict == v;
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: Material(
+        color: color.withValues(alpha: on ? 0.16 : 0.04),
+        child: InkWell(
+          key: ValueKey('$keyPrefix-${v.name}'),
+          onTap: onPick == null ? null : () => onPick!(v),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(
+                  child: Text(head, style: text.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w700)),
+                ),
+                if (on) Icon(LucideIcons.circleCheck, size: 16, color: color),
+              ]),
+              const SizedBox(height: 4),
+              Text(body.isEmpty ? '—' : body, style: text.bodySmall),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final border = verdict == Verdict.reject
+        ? _red
+        : verdict == Verdict.accept
+            ? _green
+            : kBorder;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(kButtonRadius),
+        border: Border.all(color: border, width: verdict == Verdict.none ? 1 : 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _cell(context, Verdict.reject, l.critReject, reject, _red),
+          const VerticalDivider(width: 1, thickness: 1, color: kBorder),
+          _cell(context, Verdict.accept, l.critAccept, accept, _green),
         ]),
       ),
     );

@@ -8,11 +8,27 @@ import '../../state/qa_controller.dart';
 import '../files/file_format.dart';
 import '../labels.dart';
 import '../theme.dart';
+import 'question_picker.dart';
 import 'visit_row.dart';
 import 'visit_screen.dart';
 
 void _openVisit(BuildContext context, String visitId, [String? questionId]) => Navigator.of(context)
     .push(MaterialPageRoute<void>(builder: (_) => VisitScreen(visitId: visitId, focusQuestionId: questionId)));
+
+/// Yer seçmeden görüşme: sorular (grup seçimiyle) ve isteğe bağlı ad seçilir, görüşme hemen açılır.
+Future<void> _startFreeVisit(BuildContext context) async {
+  final l = AppLocalizations.of(context)!;
+  final qa = context.read<AppController>().qa;
+  final picked = await showQuestionPicker(context,
+      choices: qa.libraryQuestions,
+      keyPrefix: 'qpick',
+      heading: l.freeVisitPick,
+      addLabel: l.freeVisitStart,
+      withTitle: true);
+  if (picked == null || picked.ids.isEmpty) return;
+  final v = await qa.startFreeVisit(title: picked.title, templateIds: picked.ids);
+  if (context.mounted) _openVisit(context, v.id);
+}
 
 /// Bütün duşuşyklar (en yeni önce) ve soru, cevap, not, etiket, grup, yer adında genel arama.
 class VisitsTab extends StatefulWidget {
@@ -67,8 +83,11 @@ class _VisitsTabState extends State<VisitsTab> {
                   leading: Icon(answerTypeIcon(q.type), color: kBlue),
                   title: Text(q.title),
                   subtitle: Text(
-                    '${answerText(l, q)}\n${v.locationName} · ${v.title.isEmpty ? l.visitUntitled : v.title}'
-                    ' · ${formatDate(v.plannedAt)}',
+                    '${answerText(l, q)}\n${[
+                      if (v.locationName.isNotEmpty) v.locationName,
+                      v.title.isEmpty ? l.visitUntitled : v.title,
+                      formatDate(v.plannedAt),
+                    ].join(' · ')}',
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -79,6 +98,16 @@ class _VisitsTabState extends State<VisitsTab> {
     }
 
     return ListView(key: const ValueKey('qa-visits-list'), padding: const EdgeInsets.only(bottom: 24), children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: FilledButton.icon(
+          key: const ValueKey('qa-free-visit'),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          onPressed: () => _startFreeVisit(context),
+          icon: const Icon(LucideIcons.play),
+          label: Text(l.freeVisitNew),
+        ),
+      ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: TextField(

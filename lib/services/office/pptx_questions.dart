@@ -1,7 +1,8 @@
 /// PowerPoint sunumundaki soru tablolarını okur (Soraglar'a almak için).
 ///
 /// Başlık satırında «Sorag» / «Вопрос» / «Question» sütunu olan tablolar okunur; o sütunun boş
-/// olmayan hücreleri sorudur. Bölüm = slayt başlığı. Slayt sırası `presentation.xml`'den.
+/// olmayan hücreleri sorudur. «Nämä seretmeli» tablolarında o hücre soru, «✗ Kabul edip bilmeýäris» ve
+/// «✓ Kabul edýäris» sütunları kabul ölçütleri. Bölüm = slayt başlığı. Slayt sırası `presentation.xml`'den.
 library;
 
 import 'dart:convert';
@@ -11,11 +12,15 @@ import 'package:archive/archive.dart';
 import 'package:xml/xml.dart';
 
 class PptxQuestion {
-  const PptxQuestion({required this.section, required this.text});
+  const PptxQuestion({required this.section, required this.text, this.reject = '', this.accept = ''});
 
   /// Slayt başlığı; başlıksız slaytta boş.
   final String section;
   final String text;
+
+  /// Kabul ölçütleri (✗ / ✓); «Sorag» tablosunda boş.
+  final String reject;
+  final String accept;
 }
 
 class PptxQuestions {
@@ -27,6 +32,12 @@ class PptxQuestions {
 }
 
 const _headers = {'sorag', 'вопрос', 'question'};
+const _criteriaHeaders = {'nämä seretmeli', 'на что смотреть'};
+
+/// Ölçüt sütunu: ✗ (kabul edilmez) önce bakılır, çünkü «не принимаем» «принимаем»ı içerir.
+bool _isReject(String h) => h.contains('✗') || h.contains('bilmeýäris') || h.contains('не принимаем');
+bool _isAccept(String h) =>
+    !_isReject(h) && (h.contains('✓') || h.contains('kabul edýäris') || h.contains('принимаем'));
 
 String _text(XmlElement e) => e
     .findAllElements('a:p')
@@ -77,10 +88,20 @@ PptxQuestions readPptxQuestions(Uint8List bytes) {
     for (final tbl in s.findAllElements('a:tbl')) {
       final rows = tbl.findElements('a:tr').map((tr) => tr.findElements('a:tc').map(_text).toList()).toList();
       if (rows.isEmpty) continue;
-      final col = rows.first.indexWhere((h) => _headers.contains(h.toLowerCase()));
-      if (col < 0) continue;
-      for (final r in rows.skip(1)) {
-        if (col < r.length && r[col].isNotEmpty) out.add(PptxQuestion(section: section, text: r[col]));
+      final head = [for (final h in rows.first) h.toLowerCase()];
+      final col = head.indexWhere(_headers.contains);
+      final crit = head.indexWhere(_criteriaHeaders.contains);
+      if (col >= 0) {
+        for (final r in rows.skip(1)) {
+          if (col < r.length && r[col].isNotEmpty) out.add(PptxQuestion(section: section, text: r[col]));
+        }
+      } else if (crit >= 0) {
+        final rej = head.indexWhere(_isReject), acc = head.indexWhere(_isAccept);
+        String cell(List<String> r, int i) => i >= 0 && i < r.length ? r[i] : '';
+        for (final r in rows.skip(1)) {
+          if (cell(r, crit).isEmpty) continue;
+          out.add(PptxQuestion(section: section, text: r[crit], reject: cell(r, rej), accept: cell(r, acc)));
+        }
       }
     }
   }

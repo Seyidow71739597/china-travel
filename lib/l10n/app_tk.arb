@@ -701,5 +701,12 @@
   "docDownload": "Faýllara ýükle",
   "docDownloadAll": "Ählisini ýükle (ZIP)",
   "docDownloadFailed": "Faýly saklap bolmady",
-  "catLocation": "Ýer"
+  "catLocation": "Ýer",
+  "critReject": "✗ Kabul edip bilmeýäris",
+  "critAccept": "✓ Kabul edýäris",
+  "verdictCounts": "✓ {a} · ✗ {r}",
+  "freeVisitNew": "Täze duşuşyk",
+  "freeVisitTitle": "Ady (mysal: firmanyň ady)",
+  "freeVisitStart": "Başla ({n})",
+  "freeVisitPick": "Soraglary saýlaň"
 }

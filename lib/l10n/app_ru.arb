@@ -1386,5 +1386,29 @@
   "docDownload": "Сохранить в файлы",
   "docDownloadAll": "Скачать всё (ZIP)",
   "docDownloadFailed": "Не удалось сохранить файл",
-  "catLocation": "Место"
+  "catLocation": "Место",
+  "critReject": "✗ Не принимаем",
+  "critAccept": "✓ Принимаем",
+  "verdictCounts": "✓ {a} · ✗ {r}",
+  "@verdictCounts": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "r": {
+        "type": "int"
+      }
+    }
+  },
+  "freeVisitNew": "Новый визит",
+  "freeVisitTitle": "Название (например, фирма)",
+  "freeVisitStart": "Начать ({n})",
+  "@freeVisitStart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "freeVisitPick": "Выберите вопросы"
 }

@@ -12,6 +12,9 @@ enum YesNo { yes, no, notApplicable }
 
 enum AnswerStatus { unanswered, answered, notApplicable }
 
+/// Kullanıcının kararı (kabul ölçütlü soruda): işaretsiz, ✓ kabul, ✗ kabul değil.
+enum Verdict { none, accept, reject }
+
 /// Foto ve wideo dosyası [AnswerAttachment.photoPath] yolunda; belge Kitaphana'dan kimlikle.
 enum AttachmentKind { photo, document, video }
 
@@ -70,6 +73,8 @@ class QuestionTemplate {
     this.order = 0,
     this.lastUsedAt,
     this.unit = '',
+    this.reject = '',
+    this.accept = '',
   });
 
   final String id;
@@ -91,6 +96,12 @@ class QuestionTemplate {
   /// Sayı sorusunun birimi (ör. «t/aý»); başka türlerde boş.
   final String unit;
 
+  /// Kabul ölçütleri: ✗ kabul edilmeyen ve ✓ kabul edilen cevap; ikisi de boşsa ölçütsüz.
+  final String reject;
+  final String accept;
+
+  bool get hasCriteria => reject.isNotEmpty || accept.isNotEmpty;
+
   QuestionTemplate copyWith({
     String? id,
     String? title,
@@ -108,6 +119,8 @@ class QuestionTemplate {
     DateTime? updatedAt,
     DateTime? lastUsedAt,
     String? unit,
+    String? reject,
+    String? accept,
   }) =>
       QuestionTemplate(
         id: id ?? this.id,
@@ -126,6 +139,8 @@ class QuestionTemplate {
         updatedAt: updatedAt ?? this.updatedAt,
         lastUsedAt: lastUsedAt ?? this.lastUsedAt,
         unit: unit ?? this.unit,
+        reject: reject ?? this.reject,
+        accept: accept ?? this.accept,
       );
 
   Map<String, dynamic> toJson() => {
@@ -145,6 +160,8 @@ class QuestionTemplate {
         'updatedAt': updatedAt.toIso8601String(),
         'lastUsedAt': lastUsedAt?.toIso8601String(),
         'unit': unit,
+        'reject': reject,
+        'accept': accept,
       };
 
   factory QuestionTemplate.fromJson(Map<String, dynamic> j) {
@@ -166,6 +183,8 @@ class QuestionTemplate {
       updatedAt: _date(j['updatedAt']) ?? created,
       lastUsedAt: _date(j['lastUsedAt']),
       unit: _str(j['unit']),
+      reject: _str(j['reject']),
+      accept: _str(j['accept']),
     );
   }
 }
@@ -404,9 +423,13 @@ class QuestionAnswer {
     this.followUpDone = false,
     this.attachments = const [],
     this.updatedAt,
+    this.verdict = Verdict.none,
   });
 
   final AnswerValue? value;
+
+  /// ✓/✗ kararı; cevaptan ayrı (firmanın söylediği cevap, karar bizim).
+  final Verdict verdict;
   final bool notApplicable;
   final String note;
   final bool followUp;
@@ -425,7 +448,7 @@ class QuestionAnswer {
       MultiChoiceValue(:final optionIds) => optionIds.isEmpty,
       _ => false,
     };
-    return empty ? AnswerStatus.unanswered : AnswerStatus.answered;
+    return empty && verdict == Verdict.none ? AnswerStatus.unanswered : AnswerStatus.answered;
   }
 
   /// [value] ve [followUpDate] null yapılabilsin diye işlev alır.
@@ -439,6 +462,7 @@ class QuestionAnswer {
     bool? followUpDone,
     List<AnswerAttachment>? attachments,
     DateTime? updatedAt,
+    Verdict? verdict,
   }) =>
       QuestionAnswer(
         value: value != null ? value() : this.value,
@@ -450,6 +474,7 @@ class QuestionAnswer {
         followUpDone: followUpDone ?? this.followUpDone,
         attachments: attachments ?? this.attachments,
         updatedAt: updatedAt ?? this.updatedAt,
+        verdict: verdict ?? this.verdict,
       );
 
   Map<String, dynamic> toJson() => {
@@ -462,6 +487,7 @@ class QuestionAnswer {
         'followUpDone': followUpDone,
         'attachments': [for (final a in attachments) a.toJson()],
         'updatedAt': updatedAt?.toIso8601String(),
+        if (verdict != Verdict.none) 'verdict': verdict.name,
       };
 
   factory QuestionAnswer.fromJson(Map<String, dynamic> j) => QuestionAnswer(
@@ -474,6 +500,7 @@ class QuestionAnswer {
         followUpDone: j['followUpDone'] == true,
         attachments: _list(j['attachments'], AnswerAttachment.fromJson),
         updatedAt: _date(j['updatedAt']),
+        verdict: _enum(Verdict.values, j['verdict'], Verdict.none),
       );
 }
 
@@ -491,6 +518,8 @@ class VisitQuestion {
     this.required = false,
     this.order = 0,
     this.answer = const QuestionAnswer(),
+    this.reject = '',
+    this.accept = '',
   });
 
   factory VisitQuestion.snapshot(QuestionTemplate t, {required String id, required int order}) => VisitQuestion(
@@ -503,6 +532,8 @@ class VisitQuestion {
         priority: t.priority,
         required: t.required,
         order: order,
+        reject: t.reject,
+        accept: t.accept,
       );
 
   final String id;
@@ -516,6 +547,12 @@ class VisitQuestion {
   final int order;
   final QuestionAnswer answer;
 
+  /// Şablondan kopyalanan kabul ölçütleri.
+  final String reject;
+  final String accept;
+
+  bool get hasCriteria => reject.isNotEmpty || accept.isNotEmpty;
+
   VisitQuestion copyWith({QuestionAnswer? answer, bool? required, int? order}) => VisitQuestion(
         id: id,
         sourceId: sourceId,
@@ -527,6 +564,8 @@ class VisitQuestion {
         required: required ?? this.required,
         order: order ?? this.order,
         answer: answer ?? this.answer,
+        reject: reject,
+        accept: accept,
       );
 
   Map<String, dynamic> toJson() => {
@@ -540,6 +579,8 @@ class VisitQuestion {
         'required': required,
         'order': order,
         'answer': answer.toJson(),
+        'reject': reject,
+        'accept': accept,
       };
 
   factory VisitQuestion.fromJson(Map<String, dynamic> j) => VisitQuestion(
@@ -555,6 +596,8 @@ class VisitQuestion {
         answer: j['answer'] is Map<String, dynamic>
             ? QuestionAnswer.fromJson(j['answer'] as Map<String, dynamic>)
             : const QuestionAnswer(),
+        reject: _str(j['reject']),
+        accept: _str(j['accept']),
       );
 }
 
@@ -567,6 +610,8 @@ class VisitProgress {
     required this.followUps,
     required this.photos,
     required this.documents,
+    this.accepted = 0,
+    this.rejected = 0,
   });
 
   final int total;
@@ -578,6 +623,10 @@ class VisitProgress {
   final int followUps;
   final int photos;
   final int documents;
+
+  /// ✓ ve ✗ işaretli soru sayısı.
+  final int accepted;
+  final int rejected;
 
   int get completed => answered + notApplicable;
   int get unanswered => total - completed;
@@ -615,7 +664,7 @@ class Visit {
   final List<VisitQuestion> questions;
 
   VisitProgress get progress {
-    var answered = 0, na = 0, reqLeft = 0, follow = 0, photos = 0, docs = 0;
+    var answered = 0, na = 0, reqLeft = 0, follow = 0, photos = 0, docs = 0, acc = 0, rej = 0;
     for (final q in questions) {
       final a = q.answer;
       switch (a.status) {
@@ -626,6 +675,8 @@ class Visit {
         case AnswerStatus.unanswered:
           if (q.required) reqLeft++;
       }
+      if (a.verdict == Verdict.accept) acc++;
+      if (a.verdict == Verdict.reject) rej++;
       if (a.followUp && !a.followUpDone) follow++;
       for (final x in a.attachments) {
         x.kind == AttachmentKind.photo ? photos++ : docs++;
@@ -639,6 +690,8 @@ class Visit {
       followUps: follow,
       photos: photos,
       documents: docs,
+      accepted: acc,
+      rejected: rej,
     );
   }
 

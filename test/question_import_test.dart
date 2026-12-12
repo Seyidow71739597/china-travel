@@ -110,6 +110,26 @@ void main() {
     expect(c.qa.libraryQuestions, hasLength(2));
   });
 
+  testWidgets('«Nämä seretmeli» tablisasy: barlagda ✗/✓ görünýär, ölçegler bilen goşulýar', (t) async {
+    final (c, files) = await setup();
+    files
+      ..name = 'ekstruziya.pptx'
+      ..next = pptxFixture({
+        1: slideXml(title: 'Biziň talabymyz: Liniýa', table: [
+          ['№', 'Nämä seretmeli', '✗ Kabul edip bilmeýäris', '✓ Kabul edýäris'],
+          ['1', 'Öndürijilik', '«200 kg/sag» diýilýär', 'Kepillendirilen kg/sag ýazmaça'],
+        ]),
+      }, [
+        1
+      ]);
+    await openQa(t, c);
+    await tapKey(t, 'qa-import');
+    expect(find.textContaining('«200 kg/sag» diýilýär'), findsOneWidget);
+    await tapKey(t, 'qi-confirm');
+    final q = c.qa.libraryQuestions.single;
+    expect((q.title, q.reject, q.accept), ('Öndürijilik', '«200 kg/sag» diýilýär', 'Kepillendirilen kg/sag ýazmaça'));
+  });
+
   testWidgets('Soraglar: soragsyz faýl — düşündiriş, barlag açylmaýar', (t) async {
     final (c, files) = await setup();
     files

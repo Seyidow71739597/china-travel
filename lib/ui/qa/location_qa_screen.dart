@@ -9,6 +9,7 @@ import '../labels.dart';
 import '../theme.dart';
 import 'qa_widgets.dart';
 import 'question_editor_screen.dart';
+import 'question_picker.dart';
 import 'visit_screen.dart';
 import 'visit_row.dart';
 
@@ -204,53 +205,10 @@ Future<void> _pickQuestions(BuildContext context, String placeId) async {
   final l = AppLocalizations.of(context)!;
   final qa = context.read<AppController>().qa;
   final assigned = {for (final q in qa.questionsFor(placeId)) q.id};
-  final choices = qa.libraryQuestions.where((q) => !assigned.contains(q.id)).toList();
-  final picked = await showModalBottomSheet<List<String>>(
-    context: context,
-    isScrollControlled: true,
-    builder: (ctx) {
-      final selected = <String>[];
-      return StatefulBuilder(
-        builder: (ctx, setState) => SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.8),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                child: Text(l.lqPick, style: Theme.of(ctx).textTheme.titleMedium),
-              ),
-              if (choices.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                  child: Text(l.lqPickEmpty, style: const TextStyle(color: kGrey)),
-                ),
-              Flexible(
-                child: ListView(shrinkWrap: true, children: [
-                  for (final q in choices)
-                    CheckboxListTile(
-                      key: ValueKey('lq-pick-${q.id}'),
-                      value: selected.contains(q.id),
-                      title: Text(q.title),
-                      subtitle: Text(answerTypeLabel(l, q.type)),
-                      onChanged: (on) => setState(() => on == true ? selected.add(q.id) : selected.remove(q.id)),
-                    ),
-                ]),
-              ),
-              if (choices.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: FilledButton(
-                    key: const ValueKey('lq-pick-add'),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                    onPressed: selected.isEmpty ? null : () => Navigator.pop(ctx, selected),
-                    child: Text(l.lqPickAdd(selected.length)),
-                  ),
-                ),
-            ]),
-          ),
-        ),
-      );
-    },
-  );
-  if (picked != null && picked.isNotEmpty) await qa.assign(placeId, picked);
+  final picked = await showQuestionPicker(context,
+      choices: qa.libraryQuestions.where((q) => !assigned.contains(q.id)).toList(),
+      keyPrefix: 'lq-pick',
+      heading: l.lqPick,
+      addLabel: l.lqPickAdd);
+  if (picked != null && picked.ids.isNotEmpty) await qa.assign(placeId, picked.ids);
 }

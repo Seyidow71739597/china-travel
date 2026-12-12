@@ -82,7 +82,9 @@ class _QuestionImportScreenState extends State<QuestionImportScreen> {
       type: _type,
       items: [
         for (var i = 0; i < items.length; i++)
-          if (_on[i]) (items[i].section, _texts[i])
+          if (_on[i])
+            QuestionImportItem(
+                section: items[i].section, text: _texts[i], reject: items[i].reject, accept: items[i].accept)
       ],
     );
     if (mounted) Navigator.pop(context, n);
@@ -113,7 +115,15 @@ class _QuestionImportScreenState extends State<QuestionImportScreen> {
           controlAffinity: ListTileControlAffinity.leading,
           onChanged: (v) => setState(() => _on[i] = v ?? false),
           title: Text(_texts[i]),
-          subtitle: it.exists ? Text(l.qiExists, style: const TextStyle(color: kGrey)) : null,
+          subtitle: it.exists || it.reject.isNotEmpty || it.accept.isNotEmpty
+              ? Text(
+                  [
+                    if (it.reject.isNotEmpty) '✗ ${it.reject}',
+                    if (it.accept.isNotEmpty) '✓ ${it.accept}',
+                    if (it.exists) l.qiExists,
+                  ].join('\n'),
+                  style: const TextStyle(color: kGrey))
+              : null,
           secondary: IconButton(
             key: ValueKey('qi-edit-$i'),
             tooltip: l.qaEditQuestion,

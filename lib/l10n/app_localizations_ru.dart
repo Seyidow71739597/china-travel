@@ -2344,4 +2344,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get catLocation => 'Место';
+
+  @override
+  String get critReject => '✗ Не принимаем';
+
+  @override
+  String get critAccept => '✓ Принимаем';
+
+  @override
+  String verdictCounts(int a, int r) {
+    return '✓ $a · ✗ $r';
+  }
+
+  @override
+  String get freeVisitNew => 'Новый визит';
+
+  @override
+  String get freeVisitTitle => 'Название (например, фирма)';
+
+  @override
+  String freeVisitStart(int n) {
+    return 'Начать ($n)';
+  }
+
+  @override
+  String get freeVisitPick => 'Выберите вопросы';
 }

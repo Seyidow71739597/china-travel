@@ -390,7 +390,12 @@ class AppController extends ChangeNotifier {
       if (doc.questions.isEmpty) return QuestionImport(groupName: name, problem: QuestionImportProblem.noQuestions);
       return QuestionImport(groupName: name, items: [
         for (final q in doc.questions)
-          QuestionImportItem(section: q.section, text: q.text, exists: qa.hasQuestion(q.text)),
+          QuestionImportItem(
+              section: q.section,
+              text: q.text,
+              reject: q.reject,
+              accept: q.accept,
+              exists: qa.hasQuestion(q.text, reject: q.reject, accept: q.accept)),
       ]);
     } finally {
       await _files.delete(picked.path);

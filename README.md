@@ -151,6 +151,14 @@ Ortak kurallar:
     PPTX'teki «Sorag»/«Вопрос» sütunlu tablolardan sorular okunur; önizlemede seçilir, metni düzeltilir, grup
     (sunum adı) ve cevap türü seçilir. Slayt başlığı etiket olur; kütüphanede olan soru seçilmemiş gelir.
     Tasarım: `docs/superpowers/specs/2026-12-12-pptx-questions-design.md`.
+  - Kabul ölçütleri: «№ | Nämä seretmeli | ✗ Kabul edip bilmeýäris | ✓ Kabul edýäris» tabloları da okunur
+    (`QuestionTemplate.reject/accept`, görüşmede kopyası). Görüşmede tablo satırı gibi kırmızı ✗ / yeşil ✓ hücreleri;
+    dokunulan hücre `QuestionAnswer.verdict` olur (cevaptan ayrı, cevaplanmış sayılır), özette ✓/✗ sayısı.
+    Düzenleyicide iki isteğe bağlı alan. Satyn alyş puanlamasına ve raporlara taşınmaz.
+  - Soru seçme (`ui/qa/question_picker.dart`): gruplara ayrılmış, grup başında «hepsini seç», arama.
+  - «Täze duşuşyk» (Duşuşyklar bölümü): yer seçmeden sorular ve ad seçilir (`QaController.startFreeVisit`,
+    `locationId` boş); listede ve ekranda yer adı yerine görüşmenin adı.
+    Tasarım: `docs/superpowers/specs/2026-12-12-question-criteria-design.md`.
   - Soraglar sekmesinde üç bölüm (`ui/qa/qa_overview.dart`): Soraglar (kütüphane) | Duşuşyklar (bütün
     ziyaretler + genel arama; sonuç ziyareti açıp soruyu vurgular) | Garaşylýanlar (möhlete göre).
   - Duşuşyk özeti (jogaply, degişli däl, jogapsyz, täzeden gerek, ekler) ve iki duşuşyğu karşılaştırma

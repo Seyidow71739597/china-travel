@@ -4,7 +4,8 @@ library;
 enum QuestionImportProblem { notPptx, unreadable, noQuestions }
 
 class QuestionImportItem {
-  const QuestionImportItem({required this.section, required this.text, required this.exists});
+  const QuestionImportItem(
+      {required this.section, required this.text, this.exists = false, this.reject = '', this.accept = ''});
 
   /// Slayt başlığı (etiket olur); boş olabilir.
   final String section;
@@ -12,6 +13,10 @@ class QuestionImportItem {
 
   /// Kütüphanede aynı metinli soru var: önizlemede seçilmemiş gelir.
   final bool exists;
+
+  /// Kabul ölçütleri (✗ / ✓); ölçütsüz soruda boş.
+  final String reject;
+  final String accept;
 }
 
 class QuestionImport {

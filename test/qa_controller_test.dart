@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travel_planner/models/qa.dart';
 import 'package:travel_planner/services/photo_service.dart';
+import 'package:travel_planner/services/question_import.dart';
 import 'package:travel_planner/services/storage.dart';
 import 'package:travel_planner/state/qa_controller.dart';
 
@@ -405,7 +406,11 @@ void main() {
     final n = await c.importQuestions(
       groupName: ' HIL ',
       type: AnswerType.longText,
-      items: const [('A. Ýüplük', 'Dtex näçe?'), ('', ' '), ('', 'Kepillik?')],
+      items: const [
+        QuestionImportItem(section: 'A. Ýüplük', text: 'Dtex näçe?'),
+        QuestionImportItem(section: '', text: ' '),
+        QuestionImportItem(section: '', text: 'Kepillik?'),
+      ],
     );
     expect(n, 2);
     expect(st.writes, before + 1);
@@ -414,7 +419,10 @@ void main() {
       ('Dtex näçe?', 'A. Ýüplük', old!.id, AnswerType.longText),
       ('Kepillik?', '', old.id, AnswerType.longText),
     ]);
-    await c.importQuestions(groupName: 'Towlaýjy', type: AnswerType.shortText, items: const [('', 'TFO?')]);
+    await c.importQuestions(
+        groupName: 'Towlaýjy',
+        type: AnswerType.shortText,
+        items: const [QuestionImportItem(section: '', text: 'TFO?')]);
     expect(c.groups.map((g) => g.name), ['HIL', 'Towlaýjy']);
     expect(c.libraryQuestions.last.groupId, c.groups.last.id);
     final again = QaController(storage: Storage(), photos: FakePhotos());

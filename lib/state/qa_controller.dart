@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../models/qa.dart';
 import '../services/photo_service.dart';
+import '../services/question_import.dart';
 import '../services/storage.dart';
 
 /// Karşılaştırmada bir satır: iki ziyaretteki aynı kaynak soru (biri yoksa null).
@@ -136,6 +137,8 @@ class QaController extends ChangeNotifier {
     bool required = false,
     String? locationOnly,
     String unit = '',
+    String reject = '',
+    String accept = '',
   }) async {
     final opts = [
       for (final o in options)
@@ -157,6 +160,8 @@ class QaController extends ChangeNotifier {
       priority: priority,
       required: required,
       unit: type == AnswerType.number ? unit.trim() : '',
+      reject: reject.trim(),
+      accept: accept.trim(),
       inLibrary: locationOnly == null,
       order: _nextOrder,
       createdAt: now,
@@ -171,9 +176,9 @@ class QaController extends ChangeNotifier {
   static String _norm(String s) => s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
   /// Kütüphanede (arşiv hariç) aynı metinli soru var mı.
-  bool hasQuestion(String title) {
-    final n = _norm(title);
-    return libraryQuestions.any((q) => _norm(q.title) == n);
+  bool hasQuestion(String title, {String reject = '', String accept = ''}) {
+    final n = _norm(title), r = _norm(reject), a = _norm(accept);
+    return libraryQuestions.any((q) => _norm(q.title) == n && _norm(q.reject) == r && _norm(q.accept) == a);
   }
 
   /// Belgeden onaylanan sorular tek kayıtla eklenir. [items]: (bölüm → etiket, soru metni).
@@ -181,7 +186,7 @@ class QaController extends ChangeNotifier {
   Future<int> importQuestions({
     required String groupName,
     required AnswerType type,
-    required List<(String, String)> items,
+    required List<QuestionImportItem> items,
   }) async {
     final name = groupName.trim();
     final now = _now;
@@ -196,7 +201,8 @@ class QaController extends ChangeNotifier {
     }
     var order = _nextOrder;
     var n = 0;
-    for (final (section, text) in items) {
+    for (final it in items) {
+      final (section, text) = (it.section, it.text);
       if (text.trim().isEmpty) continue;
       _templates.add(QuestionTemplate(
         id: _uuid.v4(),
@@ -212,6 +218,8 @@ class QaController extends ChangeNotifier {
         order: order++,
         createdAt: now,
         updatedAt: now,
+        reject: it.reject.trim(),
+        accept: it.accept.trim(),
       ));
       n++;
     }
@@ -428,6 +436,29 @@ class QaController extends ChangeNotifier {
     return v;
   }
 
+  /// Yer seçmeden görüşme: seçilen kütüphane soruları (kütüphane sırasıyla) kopyalanır, hemen başlar.
+  Future<Visit> startFreeVisit({String title = '', required List<String> templateIds}) async {
+    final now = _now;
+    final ids = templateIds.toSet();
+    final qs = libraryQuestions.where((q) => ids.contains(q.id)).toList();
+    final v = Visit(
+      id: _uuid.v4(),
+      locationId: '',
+      locationName: '',
+      title: title.trim(),
+      plannedAt: now,
+      startedAt: now,
+      status: VisitStatus.inProgress,
+      createdAt: now,
+      updatedAt: now,
+      questions: [for (var k = 0; k < qs.length; k++) VisitQuestion.snapshot(qs[k], id: _uuid.v4(), order: k)],
+    );
+    _templates = [for (final t in _templates) ids.contains(t.id) ? t.copyWith(lastUsedAt: now) : t];
+    _visits.add(v);
+    await _save();
+    return v;
+  }
+
   void _replaceVisit(Visit v) {
     final i = _visits.indexWhere((x) => x.id == v.id);
     if (i >= 0) _visits[i] = v.copyWith(updatedAt: _now);
@@ -493,6 +524,10 @@ class QaController extends ChangeNotifier {
   /// Değer verilince «degişli däl» işareti kalkar.
   Future<void> setAnswer(String visitId, String questionId, AnswerValue? value) =>
       _editAnswer(visitId, questionId, (a) => a.copyWith(value: () => value, notApplicable: false));
+
+  /// ✓/✗ kararı; [Verdict.none] kaldırır.
+  Future<void> setVerdict(String visitId, String questionId, Verdict verdict) =>
+      _editAnswer(visitId, questionId, (a) => a.copyWith(verdict: verdict));
 
   Future<void> setNotApplicable(String visitId, String questionId, bool on) =>
       _editAnswer(visitId, questionId, (a) => a.copyWith(notApplicable: on));

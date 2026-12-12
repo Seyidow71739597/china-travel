@@ -4309,6 +4309,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Место'**
   String get catLocation;
+
+  /// No description provided for @critReject.
+  ///
+  /// In ru, this message translates to:
+  /// **'✗ Не принимаем'**
+  String get critReject;
+
+  /// No description provided for @critAccept.
+  ///
+  /// In ru, this message translates to:
+  /// **'✓ Принимаем'**
+  String get critAccept;
+
+  /// No description provided for @verdictCounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'✓ {a} · ✗ {r}'**
+  String verdictCounts(int a, int r);
+
+  /// No description provided for @freeVisitNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый визит'**
+  String get freeVisitNew;
+
+  /// No description provided for @freeVisitTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название (например, фирма)'**
+  String get freeVisitTitle;
+
+  /// No description provided for @freeVisitStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать ({n})'**
+  String freeVisitStart(int n);
+
+  /// No description provided for @freeVisitPick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите вопросы'**
+  String get freeVisitPick;
 }
 
 class _AppLocalizationsDelegate

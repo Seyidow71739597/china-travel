@@ -77,7 +77,30 @@ void main() {
       ('Liniýa', 'Öndürijilik sagatda näçe kg?'),
       ('Dozator', 'Dozator näçe komponentli?'),
       ('Dozator', 'Takyklygy näçe %? Ölçeg usuly?'),
+      ('Biziň talabymyz', 'Dtex aralygy'),
     ]);
+  });
+
+  test('«Nämä seretmeli» tablisasy: ady sorag, ✗ we ✓ sütünleri ölçeg', () {
+    final bytes = pptxFixture({
+      1: slideXml(title: 'Biziň talabymyz: Liniýa', table: [
+        ['№', 'Nämä seretmeli', '✗ Kabul edip bilmeýäris', '✓ Kabul edýäris'],
+        ['1', 'Öndürijilik', '«200 kg/sag» diýilýär,\nýöne material aýdylmaýar.', 'Kepillendirilen kg/sag ýazmaça.'],
+        ['2', '', 'boş at', 'atlanýar'],
+      ]),
+      2: slideXml(title: 'Требования', table: [
+        ['На что смотреть', 'Не принимаем', 'Принимаем'],
+        ['Гарантия', 'Только «1 год»', 'Срок и узлы письменно'],
+      ]),
+    }, [
+      1,
+      2
+    ]);
+    final q = readPptxQuestions(bytes).questions;
+    expect(
+        q.map((x) => '${x.section}|${x.text}|${x.reject}|${x.accept}').join('\n'),
+        'Biziň talabymyz: Liniýa|Öndürijilik|«200 kg/sag» diýilýär, ýöne material aýdylmaýar.|Kepillendirilen kg/sag ýazmaça.\n'
+        'Требования|Гарантия|Только «1 год»|Срок и узлы письменно');
   });
 
   test('rusça we iňlisçe sütün ady; slaýd ady ýok bolsa bölüm boş', () {

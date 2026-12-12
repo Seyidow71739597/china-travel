@@ -27,6 +27,8 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
   final _desc = TextEditingController();
   final _tags = TextEditingController();
   final _unit = TextEditingController();
+  final _reject = TextEditingController();
+  final _accept = TextEditingController();
   AnswerType type = AnswerType.yesNo;
   QuestionPriority priority = QuestionPriority.none;
   bool required = false;
@@ -50,6 +52,8 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
       _desc.text = t.description;
       _tags.text = t.tags.join(', ');
       _unit.text = t.unit;
+      _reject.text = t.reject;
+      _accept.text = t.accept;
       type = t.type;
       priority = t.priority;
       required = t.required;
@@ -60,7 +64,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
 
   @override
   void dispose() {
-    for (final c in [_title, _desc, _tags, _unit, for (final o in options) o.$2]) {
+    for (final c in [_title, _desc, _tags, _unit, _reject, _accept, for (final o in options) o.$2]) {
       c.dispose();
     }
     super.dispose();
@@ -102,6 +106,8 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
         required: required,
         locationOnly: widget.locationId,
         unit: _unit.text,
+        reject: _reject.text,
+        accept: _accept.text,
       );
     } else {
       final edited = o.copyWith(
@@ -114,6 +120,8 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
         priority: priority,
         required: required,
         unit: type == AnswerType.number ? _unit.text.trim() : '',
+        reject: _reject.text.trim(),
+        accept: _accept.text.trim(),
       );
       final loc = widget.locationId;
       if (loc != null && o.inLibrary) {
@@ -178,6 +186,21 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
               controller: _desc,
               maxLines: null,
               decoration: InputDecoration(labelText: l.qaDescription),
+            ),
+            // isteğe bağlı kabul ölçütleri: görüşmede ✗ / ✓ tablosu olarak görünür
+            const SizedBox(height: 12),
+            TextField(
+              key: const ValueKey('qe-reject'),
+              controller: _reject,
+              maxLines: null,
+              decoration: InputDecoration(labelText: l.critReject),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const ValueKey('qe-accept'),
+              controller: _accept,
+              maxLines: null,
+              decoration: InputDecoration(labelText: l.critAccept),
             ),
             _section(l.qaAnswerType),
             Wrap(spacing: 8, runSpacing: 8, children: [

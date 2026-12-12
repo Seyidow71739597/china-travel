@@ -2347,4 +2347,29 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get catLocation => 'Ýer';
+
+  @override
+  String get critReject => '✗ Kabul edip bilmeýäris';
+
+  @override
+  String get critAccept => '✓ Kabul edýäris';
+
+  @override
+  String verdictCounts(int a, int r) {
+    return '✓ $a · ✗ $r';
+  }
+
+  @override
+  String get freeVisitNew => 'Täze duşuşyk';
+
+  @override
+  String get freeVisitTitle => 'Ady (mysal: firmanyň ady)';
+
+  @override
+  String freeVisitStart(int n) {
+    return 'Başla ($n)';
+  }
+
+  @override
+  String get freeVisitPick => 'Soraglary saýlaň';
 }
