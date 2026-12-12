@@ -2369,4 +2369,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get freeVisitPick => 'Выберите вопросы';
+
+  @override
+  String get vsPrev => 'Назад';
+
+  @override
+  String get vsNext => 'Далее';
+
+  @override
+  String get vsPanel => 'Вопросы и итоги';
+
+  @override
+  String vsUnanswered(int n) {
+    return 'Без ответа ($n)';
+  }
+
+  @override
+  String vsAnswered(int n) {
+    return 'Отвеченные ($n)';
+  }
+
+  @override
+  String get vsNoneLeft => 'На все вопросы есть ответ';
+
+  @override
+  String get vsNoneAnswered => 'Пока нет ответов';
 }

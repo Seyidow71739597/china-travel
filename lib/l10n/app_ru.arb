@@ -1410,5 +1410,26 @@
       }
     }
   },
-  "freeVisitPick": "Выберите вопросы"
+  "freeVisitPick": "Выберите вопросы",
+  "vsPrev": "Назад",
+  "vsNext": "Далее",
+  "vsPanel": "Вопросы и итоги",
+  "vsUnanswered": "Без ответа ({n})",
+  "@vsUnanswered": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "vsAnswered": "Отвеченные ({n})",
+  "@vsAnswered": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "vsNoneLeft": "На все вопросы есть ответ",
+  "vsNoneAnswered": "Пока нет ответов"
 }

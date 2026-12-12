@@ -109,6 +109,16 @@ Future<void> tapOk(WidgetTester t) async {
 }
 
 String qid(Visit v, int i) => v.questions[i].id;
+
+/// Görüşme ekranı tek soru gösterir: Indiki / Yzyna ile [i]. soruya gider.
+Future<void> show(WidgetTester t, int i) async {
+  while (true) {
+    final pos = int.parse(t.widget<Text>(find.byKey(const ValueKey('vs-pos'))).data!.split(' / ').first) - 1;
+    if (pos == i) return;
+    await tapKey(t, pos < i ? 'vs-next' : 'vs-prev');
+  }
+}
+
 QuestionAnswer ans(AppController c, Visit v, int i) => c.qa.answerOf(v.id, qid(v, i))!;
 
 void main() {
@@ -134,10 +144,13 @@ void main() {
   testWidgets('metin ve sayı + birim otomatik kaydedilir; geçersiz sayı kaydedilmez', (t) async {
     final (c, v) = await seed();
     await openVisit(t, c, v);
+    await show(t, 1);
     await typeKey(t, 'vq-${qid(v, 1)}-text', 'ABC Ltd');
     expect(ans(c, v, 1).value, const TextValue('ABC Ltd'));
+    await show(t, 2);
     await typeKey(t, 'vq-${qid(v, 2)}-text', 'Iki zal.\n200 işçi.');
     expect(ans(c, v, 2).value, const TextValue('Iki zal.\n200 işçi.'));
+    await show(t, 3);
     final n = qid(v, 3);
     await typeKey(t, 'vq-$n-number', 'abc');
     expect(find.text('San ýazyň'), findsOneWidget);
@@ -153,14 +166,17 @@ void main() {
     final (c, v) = await seed();
     await openVisit(t, c, v);
     final s = v.questions[4], m = v.questions[5];
+    await show(t, 4);
     await tapKey(t, 'vq-${s.id}-opt-${s.options[0].id}');
     await tapKey(t, 'vq-${s.id}-opt-${s.options[2].id}');
     expect(ans(c, v, 4).value, ChoiceValue(s.options[2].id));
+    await show(t, 5);
     await tapKey(t, 'vq-${m.id}-opt-${m.options[0].id}');
     await tapKey(t, 'vq-${m.id}-opt-${m.options[1].id}');
     expect(ans(c, v, 5).value, MultiChoiceValue([m.options[0].id, m.options[1].id]));
     await tapKey(t, 'vq-${m.id}-opt-${m.options[0].id}');
     expect(ans(c, v, 5).value, MultiChoiceValue([m.options[1].id]));
+    await show(t, 1); // geri gelinebilir
     await tapKey(t, 'vq-${qid(v, 1)}-na');
     expect(ans(c, v, 1).status, AnswerStatus.notApplicable);
   });
@@ -169,6 +185,7 @@ void main() {
     final (c, v) = await seed();
     await openVisit(t, c, v);
     final d = qid(v, 6);
+    await show(t, 6);
     await tapKey(t, 'vq-$d-date');
     await tapOk(t);
     final now = DateTime.now();
@@ -202,6 +219,7 @@ void main() {
     expect(find.byKey(const ValueKey('visit-required-left')), findsOneWidget);
     await tapKey(t, 'visit-begin');
     expect(c.qa.visitById(v.id)!.status, VisitStatus.inProgress);
+    await show(t, 6); // genel not ve tamamlama son sorudan sonra
     await typeKey(t, 'visit-notes', 'Umumy täsir gowy');
     expect(c.qa.visitById(v.id)!.notes, 'Umumy täsir gowy');
     await tapKey(t, 'visit-complete');
@@ -291,7 +309,12 @@ void main() {
     for (final k in ['camera', 'gallery', 'doc']) {
       expect(find.byKey(ValueKey('vq-$q-$k')), findsNothing);
     }
-    expect(find.byKey(ValueKey('vq-${qid(v, 1)}-na')), findsNothing);
+    expect(find.byKey(const ValueKey('visit-complete')), findsNothing);
+    await show(t, 1);
+    expect(find.byKey(ValueKey('vq-${qid(v, 1)}')), findsNothing);
+    expect(find.byKey(ValueKey('vq-card-${qid(v, 1)}')), findsOneWidget);
+    expect(find.byKey(ValueKey('vq-${qid(v, 1)}-na')), findsNothing); // kilitli: Degişli däl yok
+    await show(t, 0);
     await t.tap(find.byKey(ValueKey('vq-$q-yes')), warnIfMissed: false); // kilitli: dokunuş geçmez
     await t.pumpAndSettle();
     expect(ans(c, v, 0).value, isNull);

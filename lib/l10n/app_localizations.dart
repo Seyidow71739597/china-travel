@@ -4351,6 +4351,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выберите вопросы'**
   String get freeVisitPick;
+
+  /// No description provided for @vsPrev.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get vsPrev;
+
+  /// No description provided for @vsNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get vsNext;
+
+  /// No description provided for @vsPanel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопросы и итоги'**
+  String get vsPanel;
+
+  /// No description provided for @vsUnanswered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без ответа ({n})'**
+  String vsUnanswered(int n);
+
+  /// No description provided for @vsAnswered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отвеченные ({n})'**
+  String vsAnswered(int n);
+
+  /// No description provided for @vsNoneLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'На все вопросы есть ответ'**
+  String get vsNoneLeft;
+
+  /// No description provided for @vsNoneAnswered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет ответов'**
+  String get vsNoneAnswered;
 }
 
 class _AppLocalizationsDelegate

@@ -141,7 +141,10 @@ Ortak kurallar:
   - Yer detayındaki «Soraglar» kartı → `ui/qa/location_qa_screen.dart`: kitaphanadan seçme, sıralama,
     yerden kaldırma, yalnız bu yere ait soru, «Diňe şu ýer üçin üýtget» (kopya), duşuşyk başlat /
     meýilleşdir, duşuşyk listesi.
-  - Duşuşyk ekranı `ui/qa/visit_screen.dart`: ilerleme, hökmany galan, durum menüsü, her türün cevap
+  - Duşuşyk ekranı `ui/qa/visit_screen.dart`: tek soru gösterir (yalnız o kart çizilir; yüzlerce soruda
+    telefon kasmasın), «Yzyna» / «Indiki»; üstte «3 / 34», ilerleme, ✓/✗ sayısı; ☰ sol panel: özet rozetleri ve
+    «Jogapsyz» / «Jogaply» tembel listeleri (dokununca o soruya). Genel bellik ve «Duşuşygy tamamla» son soruda.
+    Tasarım: `docs/superpowers/specs/2026-12-12-visit-stepper-design.md`. Durum menüsü, her türün cevap
     alanı, Degişli däl, bellik, «Täzeden gerek» (möhlet, bellik, ýerine ýetirildi). Metin alanları
     400 ms duraklamadan sonra kaydedilir (ekran kapanırken bekleyen kayıt yazılır); «Ýatda saklandy».
   - Cevap ekleri: fotoğraf (kamera/galeri, `PhotoService`, büyütüp silme) ve Kitaphana belgesi (yalnız

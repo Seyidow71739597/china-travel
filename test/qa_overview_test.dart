@@ -103,8 +103,11 @@ void main() {
     await c.qa.setFollowUp(v2.id, v2.questions[1].id, on: true);
     await openQaSection(t, c, 'qa-tab-visits');
     await tapKey(t, 'qa-visit-${v2.id}');
+    await tapKey(t, 'vs-menu'); // özet sol panelde
     expect(find.text('Jogaply: 2'), findsOneWidget);
     expect(find.text('Täzeden gerek: 1'), findsOneWidget);
+    await t.tapAt(const Offset(350, 400)); // paneli kapat (panelin sağındaki gölgeye)
+    await t.pumpAndSettle();
     await tapKey(t, 'visit-compare');
     await t.tap(find.byKey(ValueKey('compare-pick-${v1.id}')));
     await t.pumpAndSettle();

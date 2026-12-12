@@ -2372,4 +2372,29 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get freeVisitPick => 'Soraglary saýlaň';
+
+  @override
+  String get vsPrev => 'Yzyna';
+
+  @override
+  String get vsNext => 'Indiki';
+
+  @override
+  String get vsPanel => 'Soraglar we jemler';
+
+  @override
+  String vsUnanswered(int n) {
+    return 'Jogapsyz ($n)';
+  }
+
+  @override
+  String vsAnswered(int n) {
+    return 'Jogaply ($n)';
+  }
+
+  @override
+  String get vsNoneLeft => 'Ähli soraga jogap berildi';
+
+  @override
+  String get vsNoneAnswered => 'Heniz jogap ýok';
 }

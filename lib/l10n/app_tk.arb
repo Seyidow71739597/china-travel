@@ -708,5 +708,12 @@
   "freeVisitNew": "Täze duşuşyk",
   "freeVisitTitle": "Ady (mysal: firmanyň ady)",
   "freeVisitStart": "Başla ({n})",
-  "freeVisitPick": "Soraglary saýlaň"
+  "freeVisitPick": "Soraglary saýlaň",
+  "vsPrev": "Yzyna",
+  "vsNext": "Indiki",
+  "vsPanel": "Soraglar we jemler",
+  "vsUnanswered": "Jogapsyz ({n})",
+  "vsAnswered": "Jogaply ({n})",
+  "vsNoneLeft": "Ähli soraga jogap berildi",
+  "vsNoneAnswered": "Heniz jogap ýok"
 }

@@ -121,7 +121,7 @@ void main() {
     expect((v.title, v.status, v.locationName), ('Ilkinji duşuşyk', VisitStatus.inProgress, 'Bazar A'));
     expect(v.questions.map((q) => q.title), ['A', 'B']);
     // başlatılan duşuşyk hemen açılır; geri dönünce listede
-    expect(find.byKey(const ValueKey('visit-complete')), findsOneWidget);
+    expect(find.byKey(const ValueKey('vs-pos')), findsOneWidget); // görüşme ekranı
     await t.tap(find.byType(BackButton).last);
     await t.pumpAndSettle();
     expect(find.byKey(ValueKey('lq-visit-${v.id}')), findsOneWidget);
@@ -134,7 +134,7 @@ void main() {
     final planned = c.qa.visitsFor('A').firstWhere((x) => x.id != v.id);
     expect(planned.status, VisitStatus.planned);
     // meýilleşdirilen duşuşyk açılmaz, liste görünür kalır
-    expect(find.byKey(const ValueKey('visit-complete')), findsNothing);
+    expect(find.byKey(const ValueKey('vs-pos')), findsNothing);
     final tomorrow = DateTime.now().add(const Duration(days: 1));
     expect((planned.plannedAt.year, planned.plannedAt.month, planned.plannedAt.day),
         (tomorrow.year, tomorrow.month, tomorrow.day));

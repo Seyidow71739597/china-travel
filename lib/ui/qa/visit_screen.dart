@@ -25,7 +25,7 @@ class VisitScreen extends StatefulWidget {
   const VisitScreen({super.key, required this.visitId, this.focusQuestionId});
   final String visitId;
 
-  /// Arama ya da garaşylýanlar listesinden gelindiyse bu soruya kaydırılır ve vurgulanır.
+  /// Arama ya da garaşylýanlar listesinden gelindiyse bu soru açılır ve vurgulanır.
   final String? focusQuestionId;
 
   @override
@@ -34,17 +34,18 @@ class VisitScreen extends StatefulWidget {
 
 class _VisitScreenState extends State<VisitScreen> {
   bool saved = false;
-  final _focusKey = GlobalKey();
+  final _scaffold = GlobalKey<ScaffoldState>();
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.focusQuestionId != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final ctx = _focusKey.currentContext;
-        if (ctx != null) Scrollable.ensureVisible(ctx, alignment: 0.1);
-      });
-    }
+  /// Ekranda gösterilen sorunun sırası.
+  late int _index = () {
+    final qs = context.read<AppController>().qa.visitById(widget.visitId)?.questions ?? const <VisitQuestion>[];
+    final i = qs.indexWhere((q) => q.id == widget.focusQuestionId);
+    return i < 0 ? 0 : i;
+  }();
+
+  void _go(int i) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _index = i);
   }
 
   /// Başka bir duşuşygy seçtirip yan yana karşılaştırır: önce aynı yer, sonra başka yerler (yer adıyla).
@@ -107,8 +108,16 @@ class _VisitScreenState extends State<VisitScreen> {
   }
 
   final _notesDebounce = Debounce();
-  late final _notes = TextEditingController(text: context.read<AppController>().qa.visitById(widget.visitId)?.notes);
-  late final QaController _qa = context.read<AppController>().qa;
+  late final TextEditingController _notes;
+  late final QaController _qa;
+
+  // açılışta: not alanı yalnız son soruda çizilir, kapanırken tembel oluşturma context'e erişemez
+  @override
+  void initState() {
+    super.initState();
+    _qa = context.read<AppController>().qa;
+    _notes = TextEditingController(text: _qa.visitById(widget.visitId)?.notes);
+  }
 
   /// Her kayıttan sonra «Ýatda saklandy» görünür.
   Future<void> _save(Future<void> f) async {
@@ -162,11 +171,15 @@ class _VisitScreenState extends State<VisitScreen> {
     if (v == null) return Scaffold(appBar: AppBar());
     final p = v.progress;
     final text = Theme.of(context).textTheme;
-    final color = visitStatusColor(v.status);
     final locked = _qa.isLocked(v.id);
+    final qs = v.questions;
+    final current = qs.isEmpty ? 0 : _index.clamp(0, qs.length - 1);
 
     return Scaffold(
+      key: _scaffold,
       appBar: AppBar(
+        // sol panel varken AppBar kendiliğinden ☰ koyar; geri ok kalsın (panel üst çubuktaki düğmeyle açılır)
+        leading: Navigator.of(context).canPop() ? const BackButton() : null,
         title: Text(v.title.isEmpty ? l.visitUntitled : v.title),
         actions: [
           // yalnız ✓: dar telefonda başlık kırpılmasın
@@ -204,12 +217,220 @@ class _VisitScreenState extends State<VisitScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      drawer: _panel(v, p, current),
+      body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _bar(v, p, current),
+        Expanded(
+          child: SingleChildScrollView(
+            key: ValueKey('vs-scroll-$current'),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (locked)
+                Container(
+                  key: const ValueKey('visit-locked'),
+                  margin: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+                  decoration: BoxDecoration(color: kIconBg, borderRadius: BorderRadius.circular(kButtonRadius)),
+                  child: Row(children: [
+                    const Icon(LucideIcons.lock, size: 18, color: kGrey),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(l.visitLocked, style: text.bodySmall)),
+                    TextButton(
+                      key: const ValueKey('visit-reopen'),
+                      onPressed: () => _save(_qa.setVisitStatus(v.id, VisitStatus.inProgress)),
+                      child: Text(l.visitReopen),
+                    ),
+                  ]),
+                ),
+              if (v.status == VisitStatus.planned)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: FilledButton.icon(
+                    key: const ValueKey('visit-begin'),
+                    onPressed: () => _save(_qa.setVisitStatus(v.id, VisitStatus.inProgress)),
+                    icon: const Icon(LucideIcons.play),
+                    label: Text(l.visitBegin),
+                  ),
+                ),
+              if (qs.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(l.visitNoQuestions, textAlign: TextAlign.center, style: const TextStyle(color: kGrey)),
+                )
+              else ...[
+                // yalnız bu soru çizilir: yüzlerce soruluk görüşmede de ekran hafif kalır
+                _AnswerCard(
+                    key: ValueKey('vq-card-${qs[current].id}'),
+                    visitId: v.id,
+                    q: qs[current],
+                    save: _save,
+                    locked: locked,
+                    highlight: qs[current].id == widget.focusQuestionId),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('vs-prev'),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                      onPressed: current == 0 ? null : () => _go(current - 1),
+                      icon: const Icon(LucideIcons.chevronLeft),
+                      label: Text(l.vsPrev),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      key: const ValueKey('vs-next'),
+                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                      iconAlignment: IconAlignment.end,
+                      onPressed: current == qs.length - 1 ? null : () => _go(current + 1),
+                      icon: const Icon(LucideIcons.chevronRight),
+                      label: Text(l.vsNext),
+                    ),
+                  ),
+                ]),
+              ],
+              // görüşmenin genel belliği ve tamamlama: son sorudan sonra
+              if (qs.isEmpty || current == qs.length - 1) ...[
+                const SizedBox(height: 16),
+                TextField(
+                  key: const ValueKey('visit-notes'),
+                  controller: _notes,
+                  minLines: 2,
+                  maxLines: 6,
+                  decoration: InputDecoration(labelText: l.visitNotes),
+                  onChanged: (s) => _notesDebounce(() => _save(_qa.updateVisit(v.id, notes: s))),
+                ),
+                if (!locked) ...[
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    key: const ValueKey('visit-complete'),
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    onPressed: () => _complete(v),
+                    icon: const Icon(LucideIcons.circleCheck),
+                    label: Text(l.visitComplete),
+                  ),
+                ],
+              ],
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  /// Üstteki kısa çubuk: panel düğmesi, «3 / 34», ilerleme, ✓/✗ sayısı.
+  Widget _bar(Visit v, VisitProgress p, int current) {
+    final l = AppLocalizations.of(context)!;
+    final text = Theme.of(context).textTheme;
+    final n = v.questions.length;
+    return Material(
+      color: Colors.white,
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 4, 16, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+          Row(children: [
+            IconButton(
+              key: const ValueKey('vs-menu'),
+              tooltip: l.vsPanel,
+              icon: const Icon(LucideIcons.panelLeftOpen, color: kBlue),
+              onPressed: () => _scaffold.currentState?.openDrawer(),
+            ),
+            Text(n == 0 ? '0 / 0' : '${current + 1} / $n',
+                key: const ValueKey('vs-pos'), style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: p.total == 0 ? 0 : p.completed / p.total,
+                  minHeight: 8,
+                  backgroundColor: kIconBg,
+                  color: kBlue,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text('${p.completed}/${p.total}', style: text.bodySmall?.copyWith(color: kGrey)),
+          ]),
+          if (p.requiredLeft > 0 || v.questions.any((q) => q.hasCriteria))
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: Wrap(spacing: 12, children: [
+                if (v.questions.any((q) => q.hasCriteria))
+                  Text(l.verdictCounts(p.accepted, p.rejected),
+                      key: const ValueKey('visit-verdicts'),
+                      style: const TextStyle(color: Color(0xFF16A34A), fontSize: 12, fontWeight: FontWeight.w600)),
+                if (p.requiredLeft > 0)
+                  Text(l.visitRequiredLeft(p.requiredLeft),
+                      key: const ValueKey('visit-required-left'),
+                      style: const TextStyle(color: Color(0xFFDC2626), fontSize: 12)),
+              ]),
+            ),
+        ]),
+      ),
+    );
+  }
+
+  /// Sol panel: görüşmenin özeti ve Jogapsyz / Jogaply soru listeleri (tembel liste).
+  Widget _panel(Visit v, VisitProgress p, int current) {
+    final l = AppLocalizations.of(context)!;
+    final text = Theme.of(context).textTheme;
+    final color = visitStatusColor(v.status);
+    final qs = v.questions;
+    final unanswered = [
+      for (var i = 0; i < qs.length; i++)
+        if (qs[i].answer.status == AnswerStatus.unanswered) i
+    ];
+    final answered = [
+      for (var i = 0; i < qs.length; i++)
+        if (qs[i].answer.status != AnswerStatus.unanswered) i
+    ];
+    Widget list(List<int> idx, String empty) => idx.isEmpty
+        ? Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(empty, textAlign: TextAlign.center, style: const TextStyle(color: kGrey)),
+          )
+        : ListView.builder(
+            itemCount: idx.length,
+            itemBuilder: (ctx, k) {
+              final i = idx[k];
+              final q = qs[i];
+              final verdict = q.answer.verdict;
+              return ListTile(
+                key: ValueKey('vs-q-${q.id}'),
+                dense: true,
+                selected: i == current,
+                selectedTileColor: kIconBg,
+                leading: CircleAvatar(
+                  radius: 14,
+                  backgroundColor: i == current ? kBlue : kIconBg,
+                  child: Text('${i + 1}', style: TextStyle(fontSize: 11, color: i == current ? Colors.white : kGrey)),
+                ),
+                title: Text(q.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                trailing: switch (verdict) {
+                  Verdict.accept => const Text('✓', style: TextStyle(color: Color(0xFF16A34A), fontSize: 16)),
+                  Verdict.reject => const Text('✗', style: TextStyle(color: Color(0xFFDC2626), fontSize: 16)),
+                  Verdict.none => null,
+                },
+                onTap: () {
+                  _go(i);
+                  Navigator.of(ctx).pop();
+                },
+              );
+            },
+          );
+
+    return Drawer(
+      key: const ValueKey('vs-panel'),
+      width: 320,
+      child: SafeArea(
+        child: DefaultTabController(
+          length: 2,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
                   // yersiz görüşmede yer adı yerine görüşmenin adı
@@ -223,110 +444,37 @@ class _VisitScreenState extends State<VisitScreen> {
                 ]),
                 const SizedBox(height: 4),
                 Text(formatDate(v.plannedAt), style: text.bodySmall?.copyWith(color: kGrey)),
-                const SizedBox(height: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: p.total == 0 ? 0 : p.completed / p.total,
-                    minHeight: 8,
-                    backgroundColor: kIconBg,
-                    color: kBlue,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Row(children: [
                   Text('${p.completed}/${p.total}', style: text.titleSmall),
                   const SizedBox(width: 8),
                   Text('${p.percent}%', style: text.bodySmall?.copyWith(color: kGrey)),
-                  const Spacer(),
-                  if (p.requiredLeft > 0)
-                    Text(l.visitRequiredLeft(p.requiredLeft),
-                        key: const ValueKey('visit-required-left'),
-                        style: const TextStyle(color: Color(0xFFDC2626), fontSize: 12)),
                 ]),
                 const SizedBox(height: 8),
-                // özet
                 Wrap(spacing: 6, runSpacing: 4, children: [
                   QaBadge(label: l.sumAnswered(p.answered), color: const Color(0xFF10B981)),
                   QaBadge(label: l.sumNa(p.notApplicable)),
                   QaBadge(label: l.sumUnanswered(p.unanswered), color: const Color(0xFFDC2626)),
-                  if (v.questions.any((q) => q.hasCriteria))
-                    QaBadge(
-                        key: const ValueKey('visit-verdicts'),
-                        label: l.verdictCounts(p.accepted, p.rejected),
-                        color: const Color(0xFF16A34A)),
+                  if (qs.any((q) => q.hasCriteria))
+                    QaBadge(label: l.verdictCounts(p.accepted, p.rejected), color: const Color(0xFF16A34A)),
                   if (p.followUps > 0) QaBadge(label: l.sumFollowUps(p.followUps), color: const Color(0xFFF59E0B)),
                   if (p.photos > 0) QaBadge(label: l.sumPhotos(p.photos), color: kBlue, icon: LucideIcons.image),
                   if (p.documents > 0) QaBadge(label: l.sumDocs(p.documents), color: kBlue, icon: LucideIcons.fileText),
                 ]),
-                if (locked) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    key: const ValueKey('visit-locked'),
-                    padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
-                    decoration: BoxDecoration(color: kIconBg, borderRadius: BorderRadius.circular(kButtonRadius)),
-                    child: Row(children: [
-                      const Icon(LucideIcons.lock, size: 18, color: kGrey),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(l.visitLocked, style: text.bodySmall)),
-                      TextButton(
-                        key: const ValueKey('visit-reopen'),
-                        onPressed: () => _save(_qa.setVisitStatus(v.id, VisitStatus.inProgress)),
-                        child: Text(l.visitReopen),
-                      ),
-                    ]),
-                  ),
-                ],
-                if (v.status == VisitStatus.planned) ...[
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    key: const ValueKey('visit-begin'),
-                    onPressed: () => _save(_qa.setVisitStatus(v.id, VisitStatus.inProgress)),
-                    icon: const Icon(LucideIcons.play),
-                    label: Text(l.visitBegin),
-                  ),
-                ],
               ]),
             ),
-          ),
-          if (v.questions.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(l.visitNoQuestions, textAlign: TextAlign.center, style: const TextStyle(color: kGrey)),
+            TabBar(tabs: [
+              Tab(key: const ValueKey('vs-tab-unanswered'), text: l.vsUnanswered(unanswered.length)),
+              Tab(key: const ValueKey('vs-tab-answered'), text: l.vsAnswered(answered.length)),
+            ]),
+            Expanded(
+              child: TabBarView(children: [
+                list(unanswered, l.vsNoneLeft),
+                list(answered, l.vsNoneAnswered),
+              ]),
             ),
-          for (final q in v.questions)
-            q.id == widget.focusQuestionId
-                ? KeyedSubtree(
-                    key: _focusKey,
-                    child: _AnswerCard(
-                        key: ValueKey('vq-card-${q.id}'),
-                        visitId: v.id,
-                        q: q,
-                        save: _save,
-                        locked: locked,
-                        highlight: true),
-                  )
-                : _AnswerCard(key: ValueKey('vq-card-${q.id}'), visitId: v.id, q: q, save: _save, locked: locked),
-          const SizedBox(height: 8),
-          TextField(
-            key: const ValueKey('visit-notes'),
-            controller: _notes,
-            minLines: 2,
-            maxLines: 6,
-            decoration: InputDecoration(labelText: l.visitNotes),
-            onChanged: (s) => _notesDebounce(() => _save(_qa.updateVisit(v.id, notes: s))),
-          ),
-          if (!locked) ...[
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              key: const ValueKey('visit-complete'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-              onPressed: () => _complete(v),
-              icon: const Icon(LucideIcons.circleCheck),
-              label: Text(l.visitComplete),
-            ),
-          ],
-        ]),
+          ]),
+        ),
       ),
     );
   }
