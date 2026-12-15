@@ -2,29 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../confirm_remove.dart';
 import '../files/file_format.dart';
 import '../theme.dart';
 
-/// Silme onayı (kırmızı «Poz»); onaylanırsa true.
-Future<bool> confirmQaDelete(BuildContext context, String message) async {
-  final l = AppLocalizations.of(context)!;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      content: Text(message),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
-        TextButton(
-          key: const ValueKey('qa-confirm-delete'),
-          onPressed: () => Navigator.pop(ctx, true),
-          style: TextButton.styleFrom(foregroundColor: const Color(0xFFDC2626)),
-          child: Text(l.delete),
-        ),
-      ],
-    ),
-  );
-  return ok == true;
-}
+/// Silme onayı (bulanık arka plan, «Ýok / Hawa»); onaylanırsa true.
+Future<bool> confirmQaDelete(BuildContext context, String message) => confirmRemove(context, message: message);
 
 /// Küçük yuvarlak rozet (tür, grup, öncelik, zorunlu).
 class QaBadge extends StatelessWidget {

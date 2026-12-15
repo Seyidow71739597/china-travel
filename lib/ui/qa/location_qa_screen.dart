@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/qa.dart';
 import '../../state/app_controller.dart';
+import '../confirm_remove.dart';
 import '../labels.dart';
 import '../theme.dart';
 import 'qa_widgets.dart';
@@ -178,7 +179,10 @@ class _LocationQuestionRow extends StatelessWidget {
           PopupMenuButton<String>(
             key: ValueKey('lq-menu-${q.id}'),
             icon: const Icon(LucideIcons.ellipsisVertical, color: kGrey, size: 20),
-            onSelected: (v) => v == 'edit' ? onEdit() : onRemove(),
+            onSelected: (v) async {
+              if (v == 'edit') return onEdit();
+              if (await confirmRemove(context, name: q.title)) onRemove();
+            },
             itemBuilder: (_) => [
               PopupMenuItem(
                   key: const ValueKey('lq-edit-only'),
@@ -206,7 +210,7 @@ Future<void> _pickQuestions(BuildContext context, String placeId) async {
   final qa = context.read<AppController>().qa;
   final assigned = {for (final q in qa.questionsFor(placeId)) q.id};
   final picked = await showQuestionPicker(context,
-      choices: qa.libraryQuestions.where((q) => !assigned.contains(q.id)).toList(),
+      choices: (qa) => qa.libraryQuestions.where((q) => !assigned.contains(q.id)).toList(),
       keyPrefix: 'lq-pick',
       heading: l.lqPick,
       addLabel: l.lqPickAdd);

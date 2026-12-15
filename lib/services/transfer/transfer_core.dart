@@ -79,6 +79,29 @@ Set<String> portableRefs(String raw) {
   return out;
 }
 
+/// QR-a ýazylýan salgylar: VPN (tun, ppp, ipsec) we mobil internet (rmnet, ccmni…) aýrylýar —
+/// beýleki telefon olara birigip bilmeýär; Wi-Fi / hotspot salgylary öňde. Hemmesi aýrylsa ählisi galýar.
+List<String> pickHosts(List<(String iface, String ip)> all) {
+  final usable = [
+    for (final (name, ip) in all)
+      if (!ip.startsWith('127.')) (name.toLowerCase(), ip),
+  ];
+  bool vpnOrMobile(String n) =>
+      RegExp(r'^(tun|tap|ppp|ipsec|rmnet|v4-rmnet|ccmni|clat|dummy|seth|radio|wwan|pdp)').hasMatch(n);
+  bool lan(String n) => RegExp(r'^(wlan|swlan|ap|softap|wifi|wl|eth|en|bt-pan|rndis|usb)').hasMatch(n);
+  final kept = [
+    for (final h in usable)
+      if (!vpnOrMobile(h.$1)) h
+  ];
+  final list = kept.isEmpty ? usable : kept;
+  return [
+    for (final (n, ip) in list)
+      if (lan(n)) ip,
+    for (final (n, ip) in list)
+      if (!lan(n)) ip,
+  ];
+}
+
 enum Compat { ok, updateSender, updateReceiver }
 
 /// Şemalar eşit değilse eski olan telefon güncellenmeli (veri asla eski şemaya indirilmez).

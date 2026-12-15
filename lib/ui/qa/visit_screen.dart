@@ -14,6 +14,7 @@ import '../files/doc_badge.dart';
 import '../files/file_format.dart';
 import '../labels.dart';
 import '../panels/photo_view.dart';
+import '../proc/answer_review_screen.dart';
 import '../theme.dart';
 import '../files/media_widgets.dart';
 import 'answer_input.dart';
@@ -153,6 +154,38 @@ class _VisitScreenState extends State<VisitScreen> {
       if (ok != true) return;
     }
     await _save(_qa.setVisitStatus(v.id, VisitStatus.completed));
+    // satyn alyş duşuşygy: jogaplary üpjünçiniň soragnamasyna geçirmegi teklip edýär
+    if (v.proc == null || !mounted) return;
+    final name = context.read<AppController>().procurement.supplierById(v.proc!.supplierId)?.details.name ?? '';
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(l.lvTransferQ(name)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.answerNo)),
+          FilledButton(
+            key: const ValueKey('lv-transfer-yes'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.lvTransfer),
+          ),
+        ],
+      ),
+    );
+    if (go == true) await _transfer(v);
+  }
+
+  /// Jogaplary soragnama geçirmek: Word importynyň syn ekrany; gulplanan taslamada habar.
+  Future<void> _transfer(Visit v) async {
+    final l = AppLocalizations.of(context)!;
+    final app = context.read<AppController>();
+    void say(String m) => ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(m)));
+    if (!app.canTransferVisit(v.id)) return say(l.lvLocked);
+    final imp = app.visitAnswerImport(v.id);
+    if (imp == null) return;
+    final n = await Navigator.of(context).push<int>(MaterialPageRoute(builder: (_) => AnswerReviewScreen(imp: imp)));
+    if (n != null && mounted) say(l.impSaved(n));
   }
 
   Future<void> _edit(Visit v) async {
@@ -180,7 +213,9 @@ class _VisitScreenState extends State<VisitScreen> {
       appBar: AppBar(
         // sol panel varken AppBar kendiliğinden ☰ koyar; geri ok kalsın (panel üst çubuktaki düğmeyle açılır)
         leading: Navigator.of(context).canPop() ? const BackButton() : null,
-        title: Text(v.title.isEmpty ? l.visitUntitled : v.title),
+        // uzyn at (meselem «Üpjünçi — Liniýa») iki setire çenli
+        title: Text(v.title.isEmpty ? l.visitUntitled : v.title,
+            maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, height: 1.2)),
         actions: [
           // yalnız ✓: dar telefonda başlık kırpılmasın
           if (saved)
@@ -198,19 +233,31 @@ class _VisitScreenState extends State<VisitScreen> {
             icon: const Icon(LucideIcons.gitCompareArrows),
             onPressed: () => _compare(v),
           ),
-          IconButton(
-            key: const ValueKey('visit-edit'),
-            tooltip: l.visitEdit,
-            icon: const Icon(LucideIcons.pencil),
-            onPressed: () => _edit(v),
-          ),
-          PopupMenuButton<VisitStatus>(
+          if (v.proc != null)
+            IconButton(
+              key: const ValueKey('visit-transfer'),
+              tooltip: l.lvTransfer,
+              icon: const Icon(LucideIcons.fileInput),
+              onPressed: () => _transfer(v),
+            ),
+          // «Üýtget» hem şu menýuda: başlyga ýer galsyn
+          PopupMenuButton<Object>(
             key: const ValueKey('visit-status'),
             tooltip: l.visitStatus,
             icon: const Icon(LucideIcons.ellipsisVertical),
             initialValue: v.status,
-            onSelected: (s) => _save(_qa.setVisitStatus(v.id, s)),
+            onSelected: (s) => s is VisitStatus ? _save(_qa.setVisitStatus(v.id, s)) : _edit(v),
             itemBuilder: (_) => [
+              PopupMenuItem(
+                key: const ValueKey('visit-edit'),
+                value: 'edit',
+                child: Row(children: [
+                  const Icon(LucideIcons.pencil, size: 18),
+                  const SizedBox(width: 12),
+                  Text(l.visitEdit),
+                ]),
+              ),
+              const PopupMenuDivider(),
               for (final s in VisitStatus.values)
                 PopupMenuItem(key: ValueKey('visit-status-${s.name}'), value: s, child: Text(visitStatusLabel(l, s))),
             ],

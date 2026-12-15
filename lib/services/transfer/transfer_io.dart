@@ -66,11 +66,10 @@ class TransferSender implements SendSession {
     final server = await HttpServer.bind(InternetAddress.anyIPv4, 0);
     final ips = <String>[
       ...hosts ??
-          [
+          pickHosts([
             for (final i in await NetworkInterface.list(type: InternetAddressType.IPv4))
-              for (final a in i.addresses)
-                if (!a.isLoopback) a.address,
-          ],
+              for (final a in i.addresses) (i.name, a.address),
+          ]),
     ];
     if (ips.isEmpty) ips.add(InternetAddress.loopbackIPv4.address); // ağ yok: yalnız aynı cihaz
     return TransferSender._(
@@ -188,22 +187,61 @@ class TransferReceiver implements ReceiveSession {
   }
 
   /// Gönderene bağlanır, kimliğini doğrular, sürümü ve boş alanı denetler. Hiçbir şey silinmez.
+  /// Birikip bolmadyk sebäp: gysga, ekranda görkezmek üçin.
+  static String _why(Object e) => switch (e) {
+        SocketException(:final osError?) => osError.message.trim().isEmpty ? '${osError.errorCode}' : osError.message,
+        SocketException(:final message) => message,
+        TimeoutException() => 'timeout',
+        _ => e.runtimeType.toString(),
+      };
+
   @override
   Future<TransferManifest> connect(TransferInvite inv) async {
     final nonce = _randomToken();
     _token = inv.token;
-    for (final h in inv.hosts) {
-      _base = 'http://$h:${inv.port}';
-      final HttpClientResponse res;
-      try {
-        res = await _req('GET', '/manifest?nonce=$nonce').timeout(const Duration(seconds: 8));
-      } catch (_) {
-        continue; // bu adres ulaşılamıyor; sıradakini dene
+    // ähli salgylar bir wagtda synanyşylýar: jogap bermeýän salgy beýlekilere garaşdyrmaýar
+    final attempts = await Future.wait([
+      for (final h in inv.hosts)
+        () async {
+          final base = 'http://$h:${inv.port}';
+          try {
+            final r = await _client.openUrl('GET', Uri.parse('$base/manifest?nonce=$nonce'));
+            r.headers.set(HttpHeaders.authorizationHeader, 'Bearer $_token');
+            final res = await r.close().timeout(const Duration(seconds: 8));
+            return (h, base, res, null);
+          } catch (e) {
+            return (h, base, null, _why(e));
+          }
+        }(),
+    ]);
+    final why = <String>[];
+    final read = <HttpClientResponse>{};
+    try {
+      return await _pick(attempts, why, read, nonce, inv);
+    } finally {
+      // ulanylmadyk jogaplar okalýar: birikmeler açyk galmasyn
+      for (final (_, _, res, _) in attempts) {
+        if (res != null && !read.contains(res)) unawaited(res.drain<void>().catchError((_) {}));
       }
+    }
+  }
+
+  Future<TransferManifest> _pick(List<(String, String, HttpClientResponse?, String?)> attempts, List<String> why,
+      Set<HttpClientResponse> read, String nonce, TransferInvite inv) async {
+    for (final (h, base, res, err) in attempts) {
+      if (res == null) {
+        why.add('$h — $err');
+        continue; // bu salgy ýetip bolmaýar; indikisi
+      }
+      _base = base;
+      read.add(res);
       final body = await utf8.decoder.bind(res).join();
       if (res.statusCode == HttpStatus.unauthorized) throw const TransferException(TransferError.auth);
       if (res.statusCode == HttpStatus.gone) throw const TransferException(TransferError.expired);
-      if (res.statusCode != HttpStatus.ok) continue;
+      if (res.statusCode != HttpStatus.ok) {
+        why.add('$h — HTTP ${res.statusCode}');
+        continue;
+      }
       final TransferManifest m;
       try {
         final j = jsonDecode(body) as Map<String, dynamic>;
@@ -226,7 +264,7 @@ class TransferReceiver implements ReceiveSession {
       if (free != null && free < await neededBytes(m)) throw const TransferException(TransferError.noSpace);
       return manifest = m;
     }
-    throw const TransferException(TransferError.unreachable);
+    throw TransferException(TransferError.unreachable, why.join('\n'));
   }
 
   /// İndirilmesi gereken bayt (önceki denemeden kalanlar düşülür) + 20 MB pay.

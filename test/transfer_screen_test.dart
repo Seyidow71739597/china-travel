@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travel_planner/services/transfer/transfer_core.dart';
 import 'package:travel_planner/services/transfer/transfer_engine_io.dart';
 import 'package:travel_planner/state/app_controller.dart';
 import 'package:travel_planner/state/transfer_controller.dart';
@@ -146,5 +147,22 @@ void main() {
     expect(find.text('Geçirmek şowsuz'), findsOneWidget);
     expect(find.textContaining('China Travel geçirmesi däl'), findsOneWidget);
     expect(find.textContaining('öňki maglumatlary üýtgemedi'), findsOneWidget);
+  });
+
+  testWidgets('birikip bolmasa: VPN / Wi-Fi maslahaty we synanyşylan salgylar görkezilýär', (t) async {
+    final c = (await t.runAsync(() async => app(await tempDocs('r'))))!;
+    await pumpApp(t, c, const TransferScreen());
+    final port = (await t.runAsync(() async {
+      final srv = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final p = srv.port;
+      await srv.close();
+      return p;
+    }))!;
+    await t.runAsync(() => c.transfer
+        .receive(TransferInvite(hosts: const ['127.0.0.1'], port: port, token: 't', app: '1.2.0', schema: 1).encode()));
+    await t.pump();
+    expect(find.text('Geçirmek şowsuz'), findsOneWidget);
+    expect(find.textContaining('VPN'), findsOneWidget);
+    expect(find.textContaining('127.0.0.1 —'), findsOneWidget);
   });
 }

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../state/app_controller.dart';
 import 'main_shell.dart';
+import 'scroll_behavior.dart';
 import 'splash/splash_gate.dart';
 import 'theme.dart';
 
@@ -21,6 +22,7 @@ class TravelApp extends StatelessWidget {
     return MaterialApp(
       onGenerateTitle: (ctx) => AppLocalizations.of(ctx)!.appTitle,
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const AppScrollBehavior(),
       locale: Locale(c.localeCode),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
@@ -48,8 +50,7 @@ class _FallbackMaterialDelegate extends LocalizationsDelegate<MaterialLocalizati
   @override
   bool isSupported(Locale locale) => GlobalMaterialLocalizations.delegate.isSupported(_base(locale));
   @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      GlobalMaterialLocalizations.delegate.load(_base(locale));
+  Future<MaterialLocalizations> load(Locale locale) => GlobalMaterialLocalizations.delegate.load(_base(locale));
   @override
   bool shouldReload(covariant LocalizationsDelegate<MaterialLocalizations> old) => false;
 }
@@ -59,8 +60,7 @@ class _FallbackCupertinoDelegate extends LocalizationsDelegate<CupertinoLocaliza
   @override
   bool isSupported(Locale locale) => GlobalCupertinoLocalizations.delegate.isSupported(_base(locale));
   @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      GlobalCupertinoLocalizations.delegate.load(_base(locale));
+  Future<CupertinoLocalizations> load(Locale locale) => GlobalCupertinoLocalizations.delegate.load(_base(locale));
   @override
   bool shouldReload(covariant LocalizationsDelegate<CupertinoLocalizations> old) => false;
 }
@@ -70,8 +70,7 @@ class _FallbackWidgetsDelegate extends LocalizationsDelegate<WidgetsLocalization
   @override
   bool isSupported(Locale locale) => GlobalWidgetsLocalizations.delegate.isSupported(_base(locale));
   @override
-  Future<WidgetsLocalizations> load(Locale locale) =>
-      GlobalWidgetsLocalizations.delegate.load(_base(locale));
+  Future<WidgetsLocalizations> load(Locale locale) => GlobalWidgetsLocalizations.delegate.load(_base(locale));
   @override
   bool shouldReload(covariant LocalizationsDelegate<WidgetsLocalizations> old) => false;
 }

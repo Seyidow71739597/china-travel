@@ -20,7 +20,7 @@ Future<void> _startFreeVisit(BuildContext context) async {
   final l = AppLocalizations.of(context)!;
   final qa = context.read<AppController>().qa;
   final picked = await showQuestionPicker(context,
-      choices: qa.libraryQuestions,
+      choices: (qa) => qa.libraryQuestions,
       keyPrefix: 'qpick',
       heading: l.freeVisitPick,
       addLabel: l.freeVisitStart,

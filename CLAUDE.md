@@ -31,6 +31,8 @@ Tasarım: `docs/superpowers/specs/2026-12-09-china-travel-google-design.md`.
   - Soru kategorileri ve sorular Soraglar'dan (`QuestionGroup`, `QuestionTemplate`); ikinci sistem yok.
   - Bir hattın bütün firmaları aynı soru formu sürümünü alır; yayımlanan sürüm değişmez.
   - QR aktarımında alan telefonun eski verisi, yeni veri tamamen doğrulanmadan silinmez.
+  - Liniýa ekranından firmaya «Duşuşyk» (2026-12-15 kullanıcı kararı): Soraglar'ın duşuşyk sistemi, onaylı
+    sürümle; cevaplar inceleme ekranından firmanın soru formuna geçer (elle yazılan cevap onaysız değişmez).
 - Kitaphana (belge kütüphanesi) yerlerden bağımsız bir ana bölüm (alt sekme). Belgeler
   yerlere çoka-çok bağlanır; `LibraryController` yerleri bilmez (2026-12-11 kullanıcı kararı).
 - Soraglar (iş ziyareti soru-cevap) üçüncü alt sekme (2026-12-11 kullanıcı kararı A). Sorular yalnızca

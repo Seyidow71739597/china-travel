@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../services/transfer/transfer_core.dart' show TransferError;
 import '../../state/app_controller.dart';
 import '../../state/transfer_controller.dart';
 import '../files/file_format.dart';
@@ -107,6 +108,15 @@ class TransferScreen extends StatelessWidget {
   List<Widget> _failure(AppLocalizations l, TransferController tr, {required bool receiver}) => [
         _status(l.trFailed, icon: LucideIcons.circleAlert, color: const Color(0xFFDC2626)),
         if (tr.error != null) Text(transferErrorText(l, tr.error!, tr.otherApp)),
+        if (tr.error == TransferError.unreachable) ...[
+          const SizedBox(height: 8),
+          Text(l.trHintNetwork, key: const ValueKey('tr-hint')),
+          if (tr.errorDetail?.isNotEmpty ?? false) ...[
+            const SizedBox(height: 8),
+            Text('${l.trTried}\n${tr.errorDetail}',
+                key: const ValueKey('tr-detail'), style: const TextStyle(color: kGrey, fontSize: 12)),
+          ],
+        ],
         if (receiver) ...[const SizedBox(height: 8), Text(l.trDataSafe, style: const TextStyle(color: kGrey))],
         const SizedBox(height: 16),
         if (tr.canRetry) ...[

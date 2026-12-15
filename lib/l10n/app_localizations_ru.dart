@@ -2394,4 +2394,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get vsNoneAnswered => 'Пока нет ответов';
+
+  @override
+  String get pickExpandAll => 'Развернуть или свернуть все';
+
+  @override
+  String get removeConfirmQ => 'Действительно удалить?';
+
+  @override
+  String get removeAction => 'Удалить';
+
+  @override
+  String get lvTitle => 'Встреча';
+
+  @override
+  String get lvHint => 'Ответы по анкете на месте: ✗ / ✓, по одному вопросу';
+
+  @override
+  String get lvPickSupplier => 'С каким поставщиком встреча?';
+
+  @override
+  String get lvNoSuppliers => 'Сначала добавьте поставщика на линию';
+
+  @override
+  String get lvNoForm => 'В анкете нет вопросов';
+
+  @override
+  String get lvDraftQ =>
+      'Утверждённой версии анкеты нет. Ответы хранятся по версии: утвердить черновик и начать?';
+
+  @override
+  String get lvDraftNewerQ => 'В анкете есть неутверждённые изменения.';
+
+  @override
+  String get lvPublishStart => 'Утвердить и начать';
+
+  @override
+  String lvUseCurrent(int n) {
+    return 'Начать с версии $n';
+  }
+
+  @override
+  String get lvTransfer => 'Перенести в анкету';
+
+  @override
+  String lvTransferQ(String name) {
+    return 'Перенести ответы в анкету $name?';
+  }
+
+  @override
+  String lvBadge(String line) {
+    return 'Закупки · $line';
+  }
+
+  @override
+  String get lvLocked =>
+      'Перенести ответы нельзя: проект завершён или в архиве, либо поставщик убран с линии';
+
+  @override
+  String get trHintNetwork =>
+      'Отключите VPN на обоих телефонах. Телефоны должны быть в одной сети Wi-Fi, или один подключён к точке доступа другого. Wi-Fi в отеле или офисе может изолировать устройства — тогда используйте точку доступа. Bluetooth не поддерживается.';
+
+  @override
+  String get trTried => 'Проверенные адреса:';
+
+  @override
+  String get impMissingVisit => 'Без ответа во встрече';
 }

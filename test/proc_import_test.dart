@@ -170,6 +170,7 @@ void main() {
     await openProc(t, e.c);
     await tapKey(t, 'proc-project-${e.l.projectId}');
     await tapKey(t, 'line-${e.l.id}');
+    await tapKey(t, 'cand-menu-${e.a.id}');
     await tapKey(t, 'cand-remove-${e.a.id}');
     await tapKey(t, 'qa-confirm-delete');
     expect(find.text('Bu üpjünçiniň bu liniýada jogaplary bar: aýryp bolmaýar.'), findsOneWidget);

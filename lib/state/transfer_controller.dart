@@ -61,6 +61,9 @@ class TransferController extends ChangeNotifier {
 
   TransferError? error;
 
+  /// Birikip bolmanda: synanyşylan salgylar we sebäpleri (ekranda görkezilýär).
+  String? errorDetail;
+
   SendSession? _send;
   ReceiveSession? _recv;
 
@@ -69,8 +72,9 @@ class TransferController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _fail(TransferError e, {String? app}) {
+  void _fail(TransferError e, {String? app, String? detail}) {
     error = e;
+    errorDetail = detail;
     if (app != null) otherApp = app;
     _go(TransferStep.failed);
   }
@@ -142,7 +146,8 @@ class TransferController extends ChangeNotifier {
       done = 0;
       _go(TransferStep.confirm);
     } on TransferException catch (e) {
-      _fail(e.code, app: e.detail);
+      // birikip bolmanda «detail» sebäpdir, wersiýa däl
+      e.code == TransferError.unreachable ? _fail(e.code, detail: e.detail) : _fail(e.code, app: e.detail);
     } catch (_) {
       _fail(TransferError.unreachable);
     }
@@ -168,7 +173,7 @@ class TransferController extends ChangeNotifier {
               }));
     } on TransferException catch (e) {
       await r.reportFailure(e.code);
-      return _fail(e.code);
+      return _fail(e.code, detail: e.code == TransferError.unreachable ? e.detail : null);
     } catch (_) {
       await r.reportFailure(TransferError.replaceFailed);
       return _fail(TransferError.replaceFailed);
@@ -208,6 +213,7 @@ class TransferController extends ChangeNotifier {
     total = 0;
     files = 0;
     error = null;
+    errorDetail = null;
     _go(TransferStep.idle);
   }
 }

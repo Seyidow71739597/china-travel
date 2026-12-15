@@ -10,6 +10,7 @@ import 'package:travel_planner/services/location_service.dart';
 import 'package:travel_planner/services/photo_service.dart';
 import 'package:travel_planner/state/app_controller.dart';
 import 'package:travel_planner/ui/app.dart';
+import 'package:travel_planner/ui/qa/qa_widgets.dart' show VisitDialog;
 
 class FakeLocation implements LocationService {
   @override
@@ -237,6 +238,17 @@ void main() {
     await t.tap(find.byKey(const ValueKey('visit-status-cancelled')));
     await t.pumpAndSettle();
     expect(c.qa.visitById(v.id)!.status, VisitStatus.cancelled);
+  });
+
+  testWidgets('üýtgetmek ⋮ menýusynda; başlyk iki setire çenli', (t) async {
+    final (c, v) = await seed();
+    await openVisit(t, c, v);
+    expect(find.byKey(const ValueKey('visit-edit')), findsNothing); // üst çubukda däl
+    final title = t.widget<Text>(find.descendant(of: find.byType(AppBar), matching: find.text(v.title)));
+    expect(title.maxLines, 2);
+    await tapKey(t, 'visit-status');
+    await tapKey(t, 'visit-edit');
+    expect(find.byType(VisitDialog), findsOneWidget);
   });
 
   testWidgets('cevaba fotoğraf: kamera ve galeri, küçük resim, büyütüp silme dosyayı da siler', (t) async {

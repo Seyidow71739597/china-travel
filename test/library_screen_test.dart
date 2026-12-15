@@ -210,7 +210,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('doc-delete')));
     await t.pumpAndSettle();
-    await t.tap(find.text('Ýatyr'));
+    await t.tap(find.byKey(const ValueKey('rm-no')));
     await t.pumpAndSettle();
     expect(c.library.byId(id), isNotNull);
     await t.tap(find.byKey(const ValueKey('doc-delete')));

@@ -459,6 +459,50 @@ class QaController extends ChangeNotifier {
     return v;
   }
 
+  /// Satyn alyş liniýasyndan duşuşyk: soraglar taýýar gelýär (soragnama wersiýasyndan), täze id we tertip berilýär.
+  Future<Visit> startLinkedVisit(
+      {required String title, required VisitLink link, required List<VisitQuestion> questions}) async {
+    final now = _now;
+    final v = Visit(
+      id: _uuid.v4(),
+      locationId: '',
+      locationName: '',
+      title: title.trim(),
+      plannedAt: now,
+      startedAt: now,
+      status: VisitStatus.inProgress,
+      createdAt: now,
+      updatedAt: now,
+      proc: link,
+      questions: [
+        for (final (k, q) in questions.indexed)
+          VisitQuestion(
+            id: _uuid.v4(),
+            sourceId: q.sourceId,
+            title: q.title,
+            description: q.description,
+            type: q.type,
+            options: q.options,
+            priority: q.priority,
+            required: q.required,
+            order: k,
+            reject: q.reject,
+            accept: q.accept,
+            formQuestionId: q.formQuestionId,
+          ),
+      ],
+    );
+    _visits.add(v);
+    await _save();
+    return v;
+  }
+
+  /// Bir liniýanyň duşuşyklary, täzeden köne.
+  List<Visit> lineVisits(String lineId) => [
+        for (final v in _visits)
+          if (v.proc?.lineId == lineId) v
+      ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
   void _replaceVisit(Visit v) {
     final i = _visits.indexWhere((x) => x.id == v.id);
     if (i >= 0) _visits[i] = v.copyWith(updatedAt: _now);

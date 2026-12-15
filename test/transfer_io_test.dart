@@ -121,6 +121,19 @@ void main() {
     await expectLater(recv(b).connect(s.invite), throwsA(isA<TransferException>()));
   });
 
+  test('birikip bolmasa synanyşylan salgylar we sebäbi aýdylýar', () async {
+    final (a, b) = await pair();
+    final s = await send(a);
+    final port = s.invite.port;
+    await s.close(); // serwer ýapyk: birikdirilmeýär
+    final inv = TransferInvite(hosts: const ['127.0.0.1'], port: port, token: 'x', app: '1.0.0', schema: 1);
+    await expectLater(
+        recv(b).connect(inv),
+        throwsA(isA<TransferException>()
+            .having((e) => e.code, 'code', TransferError.unreachable)
+            .having((e) => e.detail, 'detail', contains('127.0.0.1'))));
+  });
+
   test('nädogry açar: birikdirilmeýär', () async {
     final (a, b) = await pair();
     final s = await send(a);

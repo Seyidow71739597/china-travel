@@ -14,6 +14,7 @@ import '../models/map_layer.dart';
 import '../models/place.dart';
 import '../models/plan.dart';
 import '../models/plan_codes.dart';
+import '../models/procurement.dart';
 import '../models/travel_mode.dart';
 import '../models/trip.dart';
 import '../services/airports.dart';
@@ -358,10 +359,82 @@ class AppController extends ChangeNotifier {
 
   /// Onaylanan cevapları kaydeder, Word'ü Kitaphana'ya ekleyip cevap kaydına bağlar. Kaydedilen cevap sayısı.
   Future<int> confirmAnswerImport(AnswerImport imp, Map<String, QuestionAnswer> chosen) async {
-    final f = imp.file!;
-    final doc = await library.addGenerated(fileName: f.name, path: f.path, size: f.size);
-    final ok = await procurement.applyAnswers(imp.lineId, imp.supplierId, imp.versionNo, chosen, documentId: doc.id);
+    final f = imp.file;
+    // duşuşykdan gelen importda faýl ýok: Kitaphana resminama goşulmaýar
+    final doc = f == null ? null : await library.addGenerated(fileName: f.name, path: f.path, size: f.size);
+    final ok = await procurement.applyAnswers(imp.lineId, imp.supplierId, imp.versionNo, chosen, documentId: doc?.id);
     return ok ? chosen.length : 0;
+  }
+
+  // ---- Satyn alyş duşuşygy ----
+
+  /// Liniýanyň hereketdäki soragnama wersiýasy bilen üpjünçä duşuşyk başlaýar: wersiýanyň soraglary,
+  /// soňra üpjünçiniň goşmaça soraglary; ✗/✓ kitaphanadaky şablondan. Wersiýa ýok bolsa null.
+  Future<Visit?> startLineVisit(String lineId, String supplierId) async {
+    final line = procurement.lineById(lineId);
+    final s = procurement.supplierById(supplierId);
+    final version = procurement.currentVersion(lineId);
+    if (line == null || s == null || version == null) return null;
+    VisitQuestion of(FormQuestion f) {
+      final t = qa.templateById(f.sourceId);
+      return VisitQuestion(
+        id: f.id,
+        sourceId: f.sourceId,
+        title: f.title,
+        description: f.description,
+        type: f.type,
+        options: f.options,
+        required: f.required,
+        reject: t?.reject ?? '',
+        accept: t?.accept ?? '',
+        formQuestionId: f.id,
+      );
+    }
+
+    return qa.startLinkedVisit(
+      title: '${s.details.name} — ${line.name}',
+      link: VisitLink(lineId: lineId, supplierId: supplierId, versionNo: version.no),
+      questions: [
+        for (final f in version.questions) of(f),
+        for (final f in procurement.extras(lineId, supplierId)) of(f),
+      ],
+    );
+  }
+
+  /// Duşuşygyň jogaplaryny üpjünçiniň soragnamasyna geçirmek üçin syn (Word importy ýaly barlanýar).
+  /// Baglanyşyksyz ýa-da liniýasy/wersiýasy ýok duşuşykda null.
+  AnswerImport? visitAnswerImport(String visitId) {
+    final v = qa.visitById(visitId);
+    final link = v?.proc;
+    if (v == null || link == null || procurement.lineById(link.lineId) == null) return null;
+    final version = procurement.versionByNo(link.lineId, link.versionNo);
+    if (version == null) return null;
+    final forms = {
+      for (final q in version.questions) q.id: (q, false),
+      for (final q in procurement.extras(link.lineId, link.supplierId)) q.id: (q, true),
+    };
+    return AnswerImport(
+      lineId: link.lineId,
+      supplierId: link.supplierId,
+      versionNo: link.versionNo,
+      sourceTitle: v.title,
+      items: buildVisitReview(
+        items: [
+          for (final vq in v.questions)
+            if (forms[vq.formQuestionId] case final f?) (f.$1, f.$2, vq.answer),
+        ],
+        existing: procurement.answers(link.lineId, link.supplierId, link.versionNo),
+      ),
+    );
+  }
+
+  /// Liniýa bar, üpjünçi henizem onuň dalaşgäri we taslama gulplanmadyk bolsa geçirip bolýar.
+  bool canTransferVisit(String visitId) {
+    final link = qa.visitById(visitId)?.proc;
+    final line = link == null ? null : procurement.lineById(link.lineId);
+    return line != null &&
+        !procurement.isProjectLocked(line.projectId) &&
+        procurement.candidates(line.id).any((s) => s.id == link!.supplierId);
   }
 
   /// İnceleme iptal: kopyalanan dosya silinir.

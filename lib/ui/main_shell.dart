@@ -99,19 +99,23 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
+      // sekmeler bir sahypada açyk durýar: her biriniň sanawy öz aýlaw dolandyryjysyny ulanýar
+      // (umumy dolandyryjy birnäçe sanawa birikse aýlanma zolagy işlemeýär)
       body: IndexedStack(index: index, children: [
-        HomeScreen(promptSetup: widget.promptSetup),
-        const LibraryScreen(),
-        const QaScreen(),
-        const ProcScreen(),
+        for (final tab in [
+          HomeScreen(promptSetup: widget.promptSetup),
+          const LibraryScreen(),
+          const QaScreen(),
+          const ProcScreen(),
+        ])
+          PrimaryScrollController.none(child: tab),
       ]),
       bottomNavigationBar: NavigationBar(
         height: 64,
         selectedIndex: index,
         onDestinationSelected: (i) => setState(() => index = i),
         destinations: [
-          NavigationDestination(
-              key: const ValueKey('tab-map'), icon: const Icon(LucideIcons.map), label: l.mapTab),
+          NavigationDestination(key: const ValueKey('tab-map'), icon: const Icon(LucideIcons.map), label: l.mapTab),
           NavigationDestination(
               key: const ValueKey('tab-library'), icon: const Icon(LucideIcons.libraryBig), label: l.library),
           NavigationDestination(

@@ -520,6 +520,7 @@ class VisitQuestion {
     this.answer = const QuestionAnswer(),
     this.reject = '',
     this.accept = '',
+    this.formQuestionId,
   });
 
   factory VisitQuestion.snapshot(QuestionTemplate t, {required String id, required int order}) => VisitQuestion(
@@ -553,6 +554,9 @@ class VisitQuestion {
 
   bool get hasCriteria => reject.isNotEmpty || accept.isNotEmpty;
 
+  /// Satyn alyş duşuşygynda: soragnamadaky soragyň id-si (jogap şoňa geçirilýär).
+  final String? formQuestionId;
+
   VisitQuestion copyWith({QuestionAnswer? answer, bool? required, int? order}) => VisitQuestion(
         id: id,
         sourceId: sourceId,
@@ -566,6 +570,7 @@ class VisitQuestion {
         answer: answer ?? this.answer,
         reject: reject,
         accept: accept,
+        formQuestionId: formQuestionId,
       );
 
   Map<String, dynamic> toJson() => {
@@ -581,6 +586,7 @@ class VisitQuestion {
         'answer': answer.toJson(),
         'reject': reject,
         'accept': accept,
+        if (formQuestionId != null) 'fq': formQuestionId,
       };
 
   factory VisitQuestion.fromJson(Map<String, dynamic> j) => VisitQuestion(
@@ -598,7 +604,25 @@ class VisitQuestion {
             : const QuestionAnswer(),
         reject: _str(j['reject']),
         accept: _str(j['accept']),
+        formQuestionId: j['fq'] as String?,
       );
+}
+
+/// Satyn alyş duşuşygynyň baglanyşygy: haýsy liniýa, üpjünçi we soragnama wersiýasy (diňe id).
+class VisitLink {
+  const VisitLink({required this.lineId, required this.supplierId, required this.versionNo});
+  final String lineId;
+  final String supplierId;
+  final int versionNo;
+
+  Map<String, dynamic> toJson() => {'lineId': lineId, 'supplierId': supplierId, 'versionNo': versionNo};
+
+  static VisitLink? fromJson(Object? j) => j is Map<String, dynamic>
+      ? VisitLink(
+          lineId: _str(j['lineId']),
+          supplierId: _str(j['supplierId']),
+          versionNo: (j['versionNo'] as num?)?.toInt() ?? 0)
+      : null;
 }
 
 class VisitProgress {
@@ -648,6 +672,7 @@ class Visit {
     this.endedAt,
     this.notes = '',
     this.questions = const [],
+    this.proc,
   });
 
   final String id;
@@ -662,6 +687,9 @@ class Visit {
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<VisitQuestion> questions;
+
+  /// Satyn alyş liniýasyndan başlanan duşuşyk; ýer ýa-da erkin duşuşykda null.
+  final VisitLink? proc;
 
   VisitProgress get progress {
     var answered = 0, na = 0, reqLeft = 0, follow = 0, photos = 0, docs = 0, acc = 0, rej = 0;
@@ -719,6 +747,7 @@ class Visit {
         createdAt: createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
         questions: questions ?? this.questions,
+        proc: proc,
       );
 
   Map<String, dynamic> toJson() => {
@@ -734,6 +763,7 @@ class Visit {
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
         'questions': [for (final q in questions) q.toJson()],
+        if (proc != null) 'proc': proc!.toJson(),
       };
 
   factory Visit.fromJson(Map<String, dynamic> j) {
@@ -751,6 +781,7 @@ class Visit {
       createdAt: created,
       updatedAt: _date(j['updatedAt']) ?? created,
       questions: _list(j['questions'], VisitQuestion.fromJson),
+      proc: VisitLink.fromJson(j['proc']),
     );
   }
 }

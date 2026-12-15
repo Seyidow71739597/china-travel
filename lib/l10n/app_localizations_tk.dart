@@ -2397,4 +2397,70 @@ class AppLocalizationsTk extends AppLocalizations {
 
   @override
   String get vsNoneAnswered => 'Heniz jogap ýok';
+
+  @override
+  String get pickExpandAll => 'Hemmesini aç ýa-da ýap';
+
+  @override
+  String get removeConfirmQ => 'Hakykatdan aýyrmak isleýärsiňizmi?';
+
+  @override
+  String get removeAction => 'Aýyr';
+
+  @override
+  String get lvTitle => 'Duşuşyk';
+
+  @override
+  String get lvHint => 'Soragnama boýunça ýerinde jogap: ✗ / ✓, bir-birden';
+
+  @override
+  String get lvPickSupplier => 'Haýsy üpjünçi bilen duşuşyk?';
+
+  @override
+  String get lvNoSuppliers => 'Ilki liniýa üpjünçi goşuň';
+
+  @override
+  String get lvNoForm => 'Soragnamada sorag ýok';
+
+  @override
+  String get lvDraftQ =>
+      'Soragnamanyň tassyklanan wersiýasy ýok. Jogaplar wersiýa boýunça saklanýar: garalama tassyklanyp başlansynmy?';
+
+  @override
+  String get lvDraftNewerQ => 'Soragnamada tassyklanmadyk üýtgeşmeler bar.';
+
+  @override
+  String get lvPublishStart => 'Tassykla we başla';
+
+  @override
+  String lvUseCurrent(int n) {
+    return '$n-nji wersiýa bilen başla';
+  }
+
+  @override
+  String get lvTransfer => 'Soragnama geçir';
+
+  @override
+  String lvTransferQ(String name) {
+    return 'Jogaplary $name soragnamasyna geçireýinmi?';
+  }
+
+  @override
+  String lvBadge(String line) {
+    return 'Satyn alyş · $line';
+  }
+
+  @override
+  String get lvLocked =>
+      'Jogaplary geçirip bolmaýar: taslama tamamlandy ýa-da arhiwde, ýa-da üpjünçi liniýadan aýryldy';
+
+  @override
+  String get trHintNetwork =>
+      'Iki telefonda hem VPN-i öçüriň. Telefonlar bir Wi-Fi-de bolsun ýa-da biri beýlekisiniň hotspotuna birikdirilsin. Myhmanhana ýa-da ofis Wi-Fi-si telefonlary biri-birinden ýapyp biler — şonda hotspot ulanyň. Bluetooth bilen işlemeýär.';
+
+  @override
+  String get trTried => 'Synanyşylan salgylar:';
+
+  @override
+  String get impMissingVisit => 'Duşuşykda jogapsyz';
 }

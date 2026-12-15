@@ -158,7 +158,10 @@ Ortak kurallar:
     (`QuestionTemplate.reject/accept`, görüşmede kopyası). Görüşmede tablo satırı gibi kırmızı ✗ / yeşil ✓ hücreleri;
     dokunulan hücre `QuestionAnswer.verdict` olur (cevaptan ayrı, cevaplanmış sayılır), özette ✓/✗ sayısı.
     Düzenleyicide iki isteğe bağlı alan. Satyn alyş puanlamasına ve raporlara taşınmaz.
-  - Soru seçme (`ui/qa/question_picker.dart`): gruplara ayrılmış, grup başında «hepsini seç», arama.
+  - Soru seçme (`ui/qa/question_picker.dart`, Soraglar ve Satyn alyş'ın tek seçicisi): açılır-kapanır gruplar
+    (birden çok grupta kapalı başlar, «hemmesini aç / ýap»), grup başında «hepsini seç» ve seçilen/toplam,
+    harf farkını önemsemeyen canlı arama (`fold`: O=Ö, S=Ş, Е=Ё…; aramada eşleşen gruplar açık),
+    zaten eklenenler işaretli ve seçilemez.
   - «Täze duşuşyk» (Duşuşyklar bölümü): yer seçmeden sorular ve ad seçilir (`QaController.startFreeVisit`,
     `locationId` boş); listede ve ekranda yer adı yerine görüşmenin adı.
     Tasarım: `docs/superpowers/specs/2026-12-12-question-criteria-design.md`.
@@ -188,6 +191,20 @@ Ortak kurallar:
   - Foto, video (uygulama içinde oynatma, içerik özetiyle tek kopya) ve belge ekleri.
   - Hasabatlar (`services/office/`, paketsiz OOXML): Word (şablon, cevaplar, teklif, karar), Excel
     karşılaştırma, PowerPoint sunum; hepsi Kitaphana'ya eklenir.
+  - Liniýa duşuşygy (tasarım `docs/superpowers/specs/2026-12-15-line-visit-design.md`): liniýa ekranında
+    «Duşuşyk» → firma seçilir → Soraglar'ın duşuşyk ekranı (tek soru, ✗/✓, sol panel). Duşuşyk her zaman
+    onaylı sürümle başlar (yalnız taslak varsa «Tassykla we başla»); sorular = sürüm + firmanın goşmaça
+    soragları, ✗/✓ kütüphaneden. Duşuşyk `qa_v1`'de, `Visit.proc` (lineId, supplierId, versionNo) ve
+    `VisitQuestion.formQuestionId` yalnız kimlik (`AppController.startLineVisit`).
+  - Duşuşyk cevaplarını firmanın soru formuna geçirme: «Tamamla» sonrası ya da «Soragnama geçir»;
+    Word içe aktarımının inceleme ekranı (`visitAnswerImport`, dosyasız): farklı cevapta eski korunur,
+    kullanıcı seçer. Değer, Degişli däl, not ve ✓/✗ geçer; fotoğraflar duşuşykta kalır. Kilitli projede
+    ya da firma liniýadan çıkarıldıysa geçmez.
+- **Silme onayı ve liste menüleri:** silme/kaldırma hep `ui/confirm_remove.dart` (`confirmRemove`): arka
+  plan bulanık, adı, «Hakykatdan aýyrmak isleýärsiňizmi?», «Ýok / Hawa». Liste satırlarında ✕ yerine «…»
+  (`RemoveMenu`); soru formu satırında «✱ Hökmany» ve «✕ Aýyr».
+- **Kaydırma çubuğu:** bütün dikey listelerde tutup sürüklenebilir (`ui/scroll_behavior.dart`). Alt sekmeler
+  `IndexedStack`'te açık durduğu için her sekme `PrimaryScrollController.none` ile kendi denetleyicisini kullanır.
 - **QR ile tam aktarım (Sazlamalar → «Doly geçirmek»):** iki telefon arası tek yönlü klon, internet
   gerekmez (aynı Wi-Fi / hotspot). `services/transfer/`, `state/transfer_controller.dart`,
   `ui/settings/transfer_screen.dart`.
@@ -199,6 +216,11 @@ Ortak kurallar:
     `.transfer_backup/`'a alınır; değiştirme ve doğrulama bitmeden silinmez. Hata ya da uygulama
     kapanması durumunda açılışta eski veri geri yüklenir (`main.dart` → `transfer.recover()`).
   - Boş yer Android'de `MainActivity.kt` (`china_travel/storage`, StatFs) ile okunur.
+  - QR'a yalnız Wi-Fi / hotspot adresleri yazılır (`pickHosts`: VPN `tun…` ve mobil veri `rmnet…/ccmni…`
+    çıkar); alan telefon bütün adresleri aynı anda dener. Bağlanamazsa denenen adresler, nedenleri ve
+    «VPN'i kapat, aynı Wi-Fi ya da hotspot» ipucu gösterilir. Bluetooth desteklenmez.
+    2026-12-15: gerçek iki telefonda Wi-Fi ve hotspot denemesi başarısız oldu; neden henüz kesin değil
+    (VPN / Wi-Fi'de cihaz yalıtımı / internetsiz hotspot şüpheli), 1.6.0'daki ayrıntılı hata ile bakılacak.
 - **Şehir sıralı, tarihli rota** (`TripSettings.stages`, `startDate`/`endDate`; tasarım
   `docs/superpowers/specs/2026-12-12-city-route-design.md`): her yer en yakın şehre düşer, şehirler verilen
   sırayla, her şehir yeni günde; 300 km'den uzun geçiş uçuş (`Leg.flight`, ≈3 sa + 700 km/sa). Gün ayarı yoksa

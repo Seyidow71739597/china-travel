@@ -15,6 +15,24 @@ void main() {
     expect(TransferInvite.parse('ctx1:@@@'), isNull);
   });
 
+  test('QR salgylary: VPN we mobil internet aýrylýar, Wi-Fi / hotspot öňde', () {
+    expect(
+        pickHosts(const [
+          ('tun0', '172.19.0.1'),
+          ('rmnet_data0', '10.45.3.7'),
+          ('ccmni1', '10.12.0.4'),
+          ('ap0', '192.168.43.1'),
+          ('wlan0', '192.168.1.20'),
+          ('lo', '127.0.0.1'),
+        ]),
+        ['192.168.43.1', '192.168.1.20']);
+    // tanalmaýan interfeýs galýar, LAN-dan soň
+    expect(pickHosts(const [('xyz0', '10.9.9.9'), ('tun0', '172.19.0.1'), ('eth9', '10.0.0.5')]),
+        ['10.0.0.5', '10.9.9.9']);
+    // diňe VPN bar: hemmesi galýar (bolmasa QR boş bolar)
+    expect(pickHosts(const [('tun0', '172.19.0.1')]), ['172.19.0.1']);
+  });
+
   test('ýollar: programmanyň bukjasy göçürilýär (JSON içinde), beýleki tekst üýtgemeýär', () {
     const a = '/data/user/0/app/app_flutter';
     const b = '/data/user/10/app/app_flutter';

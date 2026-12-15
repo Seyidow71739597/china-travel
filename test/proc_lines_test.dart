@@ -37,6 +37,8 @@ void main() {
     await tapKey(t, 'line-${l.id}');
     expect(find.text('6 m ini'), findsOneWidget);
     expect(find.text('1 200 000 USD'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Bu liniýada entek üpjünçi ýok'), 200,
+        scrollable: find.byType(Scrollable).first); // «Duşuşyk» kartoçkasy sanawy uzaltdy
     expect(find.text('Bu liniýada entek üpjünçi ýok'), findsOneWidget);
 
     await tapKey(t, 'line-edit');
@@ -82,6 +84,7 @@ void main() {
     await t.tap(find.byType(BackButton).last);
     await t.pumpAndSettle();
     await tapKey(t, 'line-${l1.id}');
+    await tapKey(t, 'cand-menu-${s.id}');
     await tapKey(t, 'cand-remove-${s.id}');
     await tapKey(t, 'qa-confirm-delete');
     expect(pc.candidates(l1.id), isEmpty);
@@ -101,7 +104,7 @@ void main() {
     await tapKey(t, 'line-${l.id}');
     expect(find.textContaining('Taslama tamamlandy ýa-da arhiwde'), findsOneWidget);
     expect(find.byKey(const ValueKey('line-add-supplier')), findsNothing);
-    expect(find.byKey(ValueKey('cand-remove-${s.id}')), findsNothing);
+    expect(find.byKey(ValueKey('cand-menu-${s.id}')), findsNothing);
     await pc.setProjectStatus(p.id, ProjectStatus.evaluation);
     await t.pumpAndSettle();
 

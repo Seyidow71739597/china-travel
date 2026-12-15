@@ -27,9 +27,9 @@ class DocQuery {
 
 const _recentDays = 7;
 
-/// Türkmen harflerini sadeleştirir: arama ve sıralama «Ş» ile «S»yi aynı sayar.
+/// Türkmen harflerini (ve Rusça «ё»yi) sadeleştirir: arama ve sıralama «Ş» ile «S»yi aynı sayar.
 String fold(String s) {
-  const map = {'ç': 'c', 'ä': 'a', 'ö': 'o', 'ü': 'u', 'ş': 's', 'ž': 'z', 'ň': 'n', 'ý': 'y', 'ı': 'i'};
+  const map = {'ç': 'c', 'ä': 'a', 'ö': 'o', 'ü': 'u', 'ş': 's', 'ž': 'z', 'ň': 'n', 'ý': 'y', 'ı': 'i', 'ё': 'е'};
   final lower = s.toLowerCase();
   final b = StringBuffer();
   for (final ch in lower.split('')) {

@@ -54,6 +54,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Saýlanan: Zhejiang Tuft'), findsOneWidget);
     expect(find.text('Ýeňiji'), findsOneWidget);
+    await tapKey(t, 'cand-menu-${e.b.id}');
     await tapKey(t, 'cand-remove-${e.b.id}');
     await tapKey(t, 'qa-confirm-delete');
     expect(find.text('Bu liniýa boýunça karar kabul edildi: üpjünçiler aýrylmaýar.'), findsOneWidget);

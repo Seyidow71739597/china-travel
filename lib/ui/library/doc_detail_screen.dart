@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/library.dart';
 import '../../state/app_controller.dart';
 import '../category_tile.dart';
+import '../confirm_remove.dart';
 import '../files/doc_badge.dart';
 import '../files/document_viewer.dart';
 import '../files/file_format.dart';
@@ -21,21 +22,8 @@ class DocDetailScreen extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, AppController c, LibraryDoc d) async {
     final l = AppLocalizations.of(context)!;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        content: Text(l.deleteDocConfirm(d.title)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
-          TextButton(
-            key: const ValueKey('confirm-delete-doc'),
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: const Color(0xFFDC2626)),
-            child: Text(l.delete),
-          ),
-        ],
-      ),
-    );
+    final ok = await confirmRemove(context,
+        name: d.title, message: l.deleteDocConfirm(d.title), yesKey: const ValueKey('confirm-delete-doc'));
     if (ok != true || !context.mounted) return;
     Navigator.of(context).pop();
     await c.library.deleteDoc(d.id);

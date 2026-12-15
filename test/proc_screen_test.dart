@@ -116,6 +116,9 @@ void main() {
     await t.enterText(find.byKey(const ValueKey('co-email')), 'info@zaxo.tm');
     await tapKey(t, 'co-logo-pick');
     expect(c.procurement.company.logoPath, '/p/logo.png');
+    await tapKey(t, 'co-logo-remove');
+    await tapKey(t, 'rm-no'); // tassyklanmasa logo galýar
+    expect(c.procurement.company.logoPath, '/p/logo.png');
     await tapKey(t, 'co-save');
     final co = c.procurement.company;
     expect((co.name, co.website, co.email), ('Zaxo HJ', 'zaxo.tm', 'info@zaxo.tm'));

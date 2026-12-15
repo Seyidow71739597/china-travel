@@ -7,12 +7,13 @@ import '../../models/procurement.dart';
 import '../../state/app_controller.dart';
 import '../../models/qa.dart';
 import '../../services/export_service.dart';
+import '../confirm_remove.dart';
 import '../files/document_viewer.dart';
 import 'answer_review_screen.dart';
 import 'answers_screen.dart';
 import '../files/file_format.dart';
 import '../labels.dart';
-import '../qa/question_editor_screen.dart';
+import '../qa/question_picker.dart';
 import '../theme.dart';
 
 /// Liniýanyň soragnamasy: Soraglar kitaphanasyndan saýlanan soraglar, wersiýalar; her üpjünçi üçin Word we goşmaça soraglar.
@@ -207,20 +208,34 @@ class _QuestionTile extends StatelessWidget {
           Expanded(child: Text(sub.isEmpty ? answerTypeLabel(l, q.type) : sub)),
         ]),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (q.required) const Icon(LucideIcons.asterisk, color: Color(0xFFDC2626), size: 18),
           if (editable)
-            IconButton(
-              key: ValueKey('fq-req-${q.sourceId}'),
-              tooltip: l.qaRequired,
-              icon: Icon(LucideIcons.asterisk, color: q.required ? const Color(0xFFDC2626) : kBorder),
-              onPressed: onRequired,
-            )
-          else if (q.required)
-            const Icon(LucideIcons.asterisk, color: Color(0xFFDC2626), size: 18),
-          if (editable)
-            IconButton(
-              key: ValueKey('fq-del-${q.sourceId}'),
-              icon: const Icon(LucideIcons.x, color: kGrey),
-              onPressed: onRemove,
+            PopupMenuButton<String>(
+              key: ValueKey('fq-menu-${q.sourceId}'),
+              icon: const Icon(LucideIcons.ellipsis, color: kGrey),
+              onSelected: (v) async {
+                if (v == 'req') return onRequired?.call();
+                if (await confirmRemove(context, name: q.title)) onRemove?.call();
+              },
+              itemBuilder: (_) => [
+                CheckedPopupMenuItem(
+                  key: ValueKey('fq-req-${q.sourceId}'),
+                  value: 'req',
+                  checked: q.required,
+                  child: Row(spacing: 8, children: [
+                    const Icon(LucideIcons.asterisk, color: Color(0xFFDC2626), size: 18),
+                    Text(l.qaRequired),
+                  ]),
+                ),
+                PopupMenuItem(
+                  key: ValueKey('fq-del-${q.sourceId}'),
+                  value: 'del',
+                  child: Row(spacing: 8, children: [
+                    const Icon(LucideIcons.x, color: Color(0xFFDC2626), size: 18),
+                    Text(l.removeAction, style: const TextStyle(color: Color(0xFFDC2626))),
+                  ]),
+                ),
+              ],
             ),
         ]),
       ),
@@ -411,10 +426,11 @@ class _SupplierCard extends StatelessWidget {
               Expanded(child: Text(q.title)),
               // Word iberilen üpjünçiniň goşmaça soragy aýrylmaýar (jogaby gelip biler)
               if (editable && issue == null)
-                IconButton(
-                  key: ValueKey('fx-del-${supplier.id}-${q.id}'),
-                  icon: const Icon(LucideIcons.x, color: kGrey, size: 18),
-                  onPressed: () => proc.removeExtra(lineId, supplier.id, q.id),
+                RemoveMenu(
+                  key: ValueKey('fx-menu-${supplier.id}-${q.id}'),
+                  itemKey: ValueKey('fx-del-${supplier.id}-${q.id}'),
+                  name: q.title,
+                  onRemove: () => proc.removeExtra(lineId, supplier.id, q.id),
                 ),
             ]),
         ]),
@@ -426,116 +442,18 @@ class _SupplierCard extends StatelessWidget {
 /// Kitaphanadan soraglary saýlamak (topar boýunça ýa-da aýry); saýlanan id-leriň sanawy.
 /// [exclude] eýýäm goşulan soraglar: görkezilýär, saýlanmaýar.
 Future<List<String>> pickQuestions(BuildContext context, {required Set<String> exclude}) async {
-  final ids = await showModalBottomSheet<List<String>>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => _QuestionPicker(exclude: exclude),
+  final l = AppLocalizations.of(context)!;
+  final r = await showQuestionPicker(
+    context,
+    choices: (qa) => qa.libraryQuestions,
+    keyPrefix: 'qp',
+    heading: l.formPickTitle,
+    addLabel: l.formPickAdd,
+    exclude: exclude,
+    allowNew: true,
+    emptyText: l.formLibraryEmpty,
   );
-  return ids ?? const [];
-}
-
-class _QuestionPicker extends StatefulWidget {
-  const _QuestionPicker({required this.exclude});
-  final Set<String> exclude;
-
-  @override
-  State<_QuestionPicker> createState() => _QuestionPickerState();
-}
-
-class _QuestionPickerState extends State<_QuestionPicker> {
-  final selected = <String>[];
-
-  void _toggle(String id) => setState(() => selected.contains(id) ? selected.remove(id) : selected.add(id));
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final qa = context.watch<AppController>().qa;
-    final questions = qa.libraryQuestions;
-    final sections = <(String?, String)>[
-      for (final g in qa.groups) (g.id, g.name),
-      (null, l.qaNoGroup),
-    ];
-    final text = Theme.of(context).textTheme;
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.8,
-      child: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
-          child: Row(children: [
-            Expanded(child: Text(l.formPickTitle, style: text.titleMedium)),
-            TextButton.icon(
-              key: const ValueKey('qp-new'),
-              onPressed: () =>
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QuestionEditorScreen())),
-              icon: const Icon(LucideIcons.plus, size: 18),
-              label: Text(l.qaNewQuestion),
-            ),
-          ]),
-        ),
-        Expanded(
-          child: ListView(children: [
-            if (questions.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(l.formLibraryEmpty, textAlign: TextAlign.center, style: const TextStyle(color: kGrey)),
-              ),
-            for (final (gid, name) in sections)
-              ...() {
-                final inGroup = [
-                  for (final q in questions)
-                    if (q.groupId == gid || (gid == null && qa.groupById(q.groupId ?? '') == null)) q,
-                ];
-                if (inGroup.isEmpty) return const <Widget>[];
-                final free = [
-                  for (final q in inGroup)
-                    if (!widget.exclude.contains(q.id)) q.id
-                ];
-                final all = free.isNotEmpty && free.every(selected.contains);
-                return <Widget>[
-                  CheckboxListTile(
-                    key: ValueKey('qp-group-${gid ?? 'none'}'),
-                    value: all,
-                    onChanged: free.isEmpty
-                        ? null
-                        : (_) => setState(() {
-                              all
-                                  ? selected.removeWhere(free.contains)
-                                  : selected.addAll(free.where((id) => !selected.contains(id)));
-                            }),
-                    title: Text(name, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                    controlAffinity: ListTileControlAffinity.leading,
-                  ),
-                  for (final q in inGroup)
-                    CheckboxListTile(
-                      key: ValueKey('qp-${q.id}'),
-                      contentPadding: const EdgeInsets.only(left: 40, right: 16),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      value: widget.exclude.contains(q.id) || selected.contains(q.id),
-                      onChanged: widget.exclude.contains(q.id) ? null : (_) => _toggle(q.id),
-                      title: Text(q.title),
-                      subtitle:
-                          widget.exclude.contains(q.id) ? Text(l.formInForm) : (q.unit.isEmpty ? null : Text(q.unit)),
-                    ),
-                ];
-              }(),
-          ]),
-        ),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: FilledButton(
-              key: const ValueKey('qp-done'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-              onPressed: selected.isEmpty ? null : () => Navigator.pop(context, [...selected]),
-              child: Text(l.formPickAdd(selected.length)),
-            ),
-          ),
-        ),
-      ]),
-    );
-  }
+  return r?.ids ?? const [];
 }
 
 /// Tassyklanan wersiýalar; birine basylsa onuň soraglary (diňe okamak üçin).

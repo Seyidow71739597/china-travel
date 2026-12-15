@@ -4393,6 +4393,120 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Пока нет ответов'**
   String get vsNoneAnswered;
+
+  /// No description provided for @pickExpandAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Развернуть или свернуть все'**
+  String get pickExpandAll;
+
+  /// No description provided for @removeConfirmQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действительно удалить?'**
+  String get removeConfirmQ;
+
+  /// No description provided for @removeAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get removeAction;
+
+  /// No description provided for @lvTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Встреча'**
+  String get lvTitle;
+
+  /// No description provided for @lvHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответы по анкете на месте: ✗ / ✓, по одному вопросу'**
+  String get lvHint;
+
+  /// No description provided for @lvPickSupplier.
+  ///
+  /// In ru, this message translates to:
+  /// **'С каким поставщиком встреча?'**
+  String get lvPickSupplier;
+
+  /// No description provided for @lvNoSuppliers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала добавьте поставщика на линию'**
+  String get lvNoSuppliers;
+
+  /// No description provided for @lvNoForm.
+  ///
+  /// In ru, this message translates to:
+  /// **'В анкете нет вопросов'**
+  String get lvNoForm;
+
+  /// No description provided for @lvDraftQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Утверждённой версии анкеты нет. Ответы хранятся по версии: утвердить черновик и начать?'**
+  String get lvDraftQ;
+
+  /// No description provided for @lvDraftNewerQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'В анкете есть неутверждённые изменения.'**
+  String get lvDraftNewerQ;
+
+  /// No description provided for @lvPublishStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Утвердить и начать'**
+  String get lvPublishStart;
+
+  /// No description provided for @lvUseCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать с версии {n}'**
+  String lvUseCurrent(int n);
+
+  /// No description provided for @lvTransfer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести в анкету'**
+  String get lvTransfer;
+
+  /// No description provided for @lvTransferQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести ответы в анкету {name}?'**
+  String lvTransferQ(String name);
+
+  /// No description provided for @lvBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закупки · {line}'**
+  String lvBadge(String line);
+
+  /// No description provided for @lvLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести ответы нельзя: проект завершён или в архиве, либо поставщик убран с линии'**
+  String get lvLocked;
+
+  /// No description provided for @trHintNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключите VPN на обоих телефонах. Телефоны должны быть в одной сети Wi-Fi, или один подключён к точке доступа другого. Wi-Fi в отеле или офисе может изолировать устройства — тогда используйте точку доступа. Bluetooth не поддерживается.'**
+  String get trHintNetwork;
+
+  /// No description provided for @trTried.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверенные адреса:'**
+  String get trTried;
+
+  /// No description provided for @impMissingVisit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без ответа во встрече'**
+  String get impMissingVisit;
 }
 
 class _AppLocalizationsDelegate

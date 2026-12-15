@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/library.dart';
 import '../../state/app_controller.dart';
+import '../confirm_remove.dart';
 import '../labels.dart';
 import '../theme.dart';
 
@@ -17,21 +18,8 @@ class CategoryManagerScreen extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, AppController c, DocCategory cat) async {
     final l = AppLocalizations.of(context)!;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        content: Text(l.deleteCategoryConfirm(docCategoryLabel(l, cat))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
-          TextButton(
-            key: const ValueKey('confirm-delete-cat'),
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: const Color(0xFFDC2626)),
-            child: Text(l.delete),
-          ),
-        ],
-      ),
-    );
+    final ok = await confirmRemove(context,
+        message: l.deleteCategoryConfirm(docCategoryLabel(l, cat)), yesKey: const ValueKey('confirm-delete-cat'));
     if (ok == true) await c.library.deleteCategory(cat.id);
   }
 

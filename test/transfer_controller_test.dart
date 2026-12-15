@@ -110,4 +110,18 @@ void main() {
     await r.cancel();
     expect(r.step, TransferStep.idle);
   });
+
+  test('birikip bolmasa: sebäp aýratyn saklanýar, ugradyjynyň wersiýasy bulaşmaýar', () async {
+    final (r, _, _, _) = await device('r');
+    final srv = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final port = srv.port;
+    await srv.close(); // port ýapyk: birikdirilmeýär
+    await r
+        .receive(TransferInvite(hosts: const ['127.0.0.1'], port: port, token: 't', app: '1.4.0', schema: 1).encode());
+    expect(r.error, TransferError.unreachable);
+    expect(r.errorDetail, contains('127.0.0.1'));
+    expect(r.otherApp, '1.4.0');
+    await r.cancel();
+    expect(r.errorDetail, isNull);
+  });
 }

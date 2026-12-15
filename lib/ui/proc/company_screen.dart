@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../state/app_controller.dart';
+import '../confirm_remove.dart';
 import '../panels/photo_view.dart';
 import '../theme.dart';
 
@@ -102,7 +103,9 @@ class _CompanyScreenState extends State<CompanyScreen> {
                   TextButton.icon(
                     key: const ValueKey('co-logo-remove'),
                     style: TextButton.styleFrom(foregroundColor: const Color(0xFFDC2626)),
-                    onPressed: _proc.removeLogo,
+                    onPressed: () async {
+                      if (await confirmRemove(context, name: l.coLogoRemove)) await _proc.removeLogo();
+                    },
                     icon: const Icon(LucideIcons.trash2, size: 18),
                     label: Text(l.coLogoRemove),
                   ),

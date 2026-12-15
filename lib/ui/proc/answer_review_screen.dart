@@ -63,7 +63,7 @@ class _AnswerReviewScreenState extends State<AnswerReviewScreen> {
           ReviewKind.overwrite => l.impOverwrite,
           ReviewKind.same => l.impSame,
           ReviewKind.ambiguous => l.impAmbiguous,
-          ReviewKind.missing => l.impMissing,
+          ReviewKind.missing => imp.file == null ? l.impMissingVisit : l.impMissing,
           ReviewKind.unrecognized => l.impUnrecognized,
         };
     Color color(ReviewKind k) => switch (k) {
@@ -93,7 +93,7 @@ class _AnswerReviewScreenState extends State<AnswerReviewScreen> {
           ),
         ),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
-          Text(l.impFile(imp.file?.name ?? ''), style: text.bodyMedium),
+          Text(imp.file == null ? imp.sourceTitle : l.impFile(imp.file!.name), style: text.bodyMedium),
           Text(l.impVersion(imp.versionNo), style: text.bodySmall?.copyWith(color: kGrey)),
           if (imp.byRefs) _Warn(l.impByRefs) else if (imp.noProps) _Warn(l.impNoProps),
           for (final k in order)

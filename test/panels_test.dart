@@ -169,7 +169,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Ähli ýerleri poz'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Ýatyr'));
+    await t.tap(find.byKey(const ValueKey('rm-no')));
     await t.pumpAndSettle();
     expect(c.places.length, 1);
     await t.tap(find.text('Ähli ýerleri poz'));

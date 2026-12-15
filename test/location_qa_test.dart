@@ -102,6 +102,8 @@ void main() {
     await tapKey(t, 'lq-menu-${copy.id}');
     await t.tap(find.byKey(const ValueKey('lq-remove')));
     await t.pumpAndSettle();
+    expect(c.qa.questionsFor('A'), hasLength(1)); // ilki tassyklama
+    await tapKey(t, 'qa-confirm-delete');
     expect(c.qa.questionsFor('A'), isEmpty);
     expect(c.qa.templateById(a.id)!.active, isTrue);
   });

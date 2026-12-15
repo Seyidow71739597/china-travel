@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/library.dart';
 import '../../services/file_service.dart';
 import '../../state/app_controller.dart';
+import '../confirm_remove.dart';
 
 /// Belgeyi açar: açılış kaydı tutulur, PDF/PPTX kaldığı sayfadan başlar ve çıkarken sayfa saklanır.
 Future<void> openDocument(BuildContext context, LibraryDoc d) async {
@@ -22,26 +23,11 @@ Future<void> openDocument(BuildContext context, LibraryDoc d) async {
 /// Kaldığı yerden devam eden türler (sayfa / slayt).
 bool resumesPosition(LibraryDoc d) => d.kind == DocKind.pdf || d.kind == DocKind.powerpoint;
 
-/// Silmeden önce sorar; «Poz» seçilirse true.
-Future<bool> confirmDeleteFile(BuildContext context, String name) async {
-  final l = AppLocalizations.of(context)!;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      content: Text(l.deleteFileConfirm(name)),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
-        TextButton(
-          key: const Key('confirm-delete-file'),
-          onPressed: () => Navigator.pop(c, true),
-          style: TextButton.styleFrom(foregroundColor: const Color(0xFFDC2626)),
-          child: Text(l.delete),
-        ),
-      ],
-    ),
-  );
-  return ok ?? false;
-}
+/// Silmeden önce sorar (bulanık arka plan); «Hawa» seçilirse true.
+Future<bool> confirmDeleteFile(BuildContext context, String name) => confirmRemove(context,
+    name: name,
+    message: AppLocalizations.of(context)!.deleteFileConfirm(name),
+    yesKey: const Key('confirm-delete-file'));
 
 /// Belgeyi internetsiz, uygulama içinde gösterir (yalnızca okuma).
 class DocumentViewerScreen extends StatefulWidget {

@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/library.dart';
 import '../../services/update_service.dart';
 import '../../state/app_controller.dart';
+import '../confirm_remove.dart';
 import '../files/doc_badge.dart';
 import '../files/file_format.dart';
 import '../setup/trip_setup_screen.dart';
@@ -83,21 +84,8 @@ class SettingsScreen extends StatelessWidget {
           onPressed: c.places.isEmpty
               ? null
               : () async {
-                  final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      content: Text(l.deleteAllConfirm),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
-                        TextButton(
-                          key: const ValueKey('confirm-delete-all'),
-                          style: TextButton.styleFrom(foregroundColor: const Color(0xFFB91C1C)),
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: Text(l.delete),
-                        ),
-                      ],
-                    ),
-                  );
+                  final ok = await confirmRemove(context,
+                      message: l.deleteAllConfirm, yesKey: const ValueKey('confirm-delete-all'));
                   if (ok == true) await c.clearPlaces();
                 },
           icon: const Icon(LucideIcons.trash2),

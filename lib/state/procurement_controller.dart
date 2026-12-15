@@ -685,6 +685,7 @@ class ProcurementController extends ChangeNotifier {
         value: () => a.value,
         notApplicable: a.notApplicable,
         note: a.note.isEmpty ? prev?.note : a.note,
+        verdict: a.verdict == Verdict.none ? null : a.verdict, // Word ✓/✗ getirmeýär: öňküsi galýar
         updatedAt: now,
       );
     }

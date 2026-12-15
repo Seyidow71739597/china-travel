@@ -33,17 +33,22 @@ void main() {
     expect(find.text('Entek tassyklanan wersiýa ýok'), findsOneWidget);
 
     await tapKey(t, 'qf-add');
-    await tapKey(t, 'qp-group-${g.id}');
+    await tapKey(t, 'qp-group-${g.id}'); // ýapyk topar bütinleý saýlanýar
+    expect(find.byKey(ValueKey('qp-${a.id}')), findsNothing);
+    await tapKey(t, 'qp-toggle-none');
     await tapKey(t, 'qp-${x.id}');
     expect(find.text('Goş (3)'), findsOneWidget);
-    await tapKey(t, 'qp-done');
+    await tapKey(t, 'qp-add');
     final pc = c.procurement;
     expect(pc.formDraft(l.id)!.map((q) => q.sourceId), [a.id, b.id, x.id]);
     expect(find.text('Önümçilik · t/aý'), findsOneWidget);
 
+    await tapKey(t, 'fq-menu-${x.id}');
     await tapKey(t, 'fq-req-${x.id}');
     expect(pc.formDraft(l.id)!.last.required, isTrue);
+    await tapKey(t, 'fq-menu-${b.id}');
     await tapKey(t, 'fq-del-${b.id}');
+    await tapKey(t, 'qa-confirm-delete');
     expect(pc.formDraft(l.id)!.length, 2);
 
     await tapKey(t, 'qf-publish');
@@ -55,9 +60,10 @@ void main() {
 
     // tassyklanandan soň üýtgetmek täze garalama açýar
     await tapKey(t, 'qf-add');
+    await tapKey(t, 'qp-expand-all');
     expect(find.text('Eýýäm goşuldy'), findsNWidgets(2));
     await tapKey(t, 'qp-${b.id}');
-    await tapKey(t, 'qp-done');
+    await tapKey(t, 'qp-add');
     expect(find.textContaining('2-nji wersiýa — garalama (entek tassyklanmadyk)'), findsOneWidget);
     expect(pc.currentVersion(l.id)!.questions.length, 2);
     await tapKey(t, 'qf-discard');
@@ -68,7 +74,7 @@ void main() {
     await tapKey(t, 'fv-1');
     expect(find.text('Kuwwaty'), findsOneWidget);
     expect(find.text('Kepillik'), findsOneWidget);
-    expect(find.byKey(ValueKey('fq-del-${a.id}')), findsNothing); // diňe okamak üçin
+    expect(find.byKey(ValueKey('fq-menu-${a.id}')), findsNothing); // diňe okamak üçin
   });
 
   testWidgets('saýlawdan täze sorag: san görnüşi we ölçeg birligi kitaphana ýazylýar', (t) async {
@@ -85,7 +91,7 @@ void main() {
     final q = c.qa.libraryQuestions.single;
     expect((q.type, q.unit), (AnswerType.number, 't/aý'));
     await tapKey(t, 'qp-${q.id}');
-    await tapKey(t, 'qp-done');
+    await tapKey(t, 'qp-add');
     expect(c.procurement.formDraft(l.id)!.single.unit, 't/aý');
   });
 
@@ -98,11 +104,13 @@ void main() {
     await openForm(t, c, l);
     await tapKey(t, 'fx-add-${s.id}');
     await tapKey(t, 'qp-${x.id}');
-    await tapKey(t, 'qp-done');
+    await tapKey(t, 'qp-add');
     expect(pc.extras(l.id, s.id).single.sourceId, x.id);
     expect(pc.formDraft(l.id), isNull);
     final qid = pc.extras(l.id, s.id).single.id;
+    await tapKey(t, 'fx-menu-${s.id}-$qid');
     await tapKey(t, 'fx-del-${s.id}-$qid');
+    await tapKey(t, 'qa-confirm-delete');
     expect(pc.extras(l.id, s.id), isEmpty);
 
     await pc.setProjectStatus(l.projectId, ProjectStatus.completed);

@@ -7,6 +7,9 @@ import '../../models/procurement.dart';
 import '../../state/app_controller.dart';
 import '../labels.dart';
 import '../qa/qa_widgets.dart';
+import '../qa/visit_row.dart';
+import '../qa/visit_screen.dart';
+import '../confirm_remove.dart';
 import '../files/media_widgets.dart';
 import '../theme.dart';
 import '../files/file_format.dart';
@@ -41,6 +44,71 @@ class LineScreen extends StatelessWidget {
       id = created;
     }
     await proc.addCandidate(line.id, id);
+  }
+
+  /// Duşuşyk: üpjünçi saýlanýar; diňe garalama bar bolsa tassyklamak soralýar (jogaplar wersiýa bagly),
+  /// soňra Soraglaryň duşuşyk ekrany açylýar.
+  Future<void> _startVisit(BuildContext context, ProductionLine line) async {
+    final l = AppLocalizations.of(context)!;
+    final app = context.read<AppController>();
+    final proc = app.procurement;
+    void say(String m) => ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(m)));
+    final cands = proc.candidates(line.id);
+    if (cands.isEmpty) return say(l.lvNoSuppliers);
+    final sid = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(l.lvPickSupplier, style: Theme.of(ctx).textTheme.titleMedium),
+          ),
+          for (final s in cands)
+            ListTile(
+              key: ValueKey('lv-sup-${s.id}'),
+              leading: const Icon(LucideIcons.factory, color: kBlue),
+              title: Text(s.details.name),
+              trailing: const Icon(LucideIcons.chevronRight, color: kGrey),
+              onTap: () => Navigator.pop(ctx, s.id),
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (sid == null || !context.mounted) return;
+    final current = proc.currentVersion(line.id);
+    final draft = proc.formDraft(line.id);
+    if (draft != null && draft.isNotEmpty && proc.formEditable(line.id)) {
+      final choice = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          content: Text(current == null ? l.lvDraftQ : l.lvDraftNewerQ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+            if (current != null)
+              TextButton(
+                key: const ValueKey('lv-use-current'),
+                onPressed: () => Navigator.pop(ctx, 'current'),
+                child: Text(l.lvUseCurrent(current.no)),
+              ),
+            FilledButton(
+              key: const ValueKey('lv-publish'),
+              onPressed: () => Navigator.pop(ctx, 'publish'),
+              child: Text(l.lvPublishStart),
+            ),
+          ],
+        ),
+      );
+      if (choice == null) return;
+      if (choice == 'publish') await proc.publishForm(line.id);
+    }
+    final v = await app.startLineVisit(line.id, sid);
+    if (!context.mounted) return;
+    if (v == null) return say(l.lvNoForm);
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VisitScreen(visitId: v.id)));
   }
 
   Future<void> _delete(BuildContext context, ProductionLine line) async {
@@ -159,6 +227,23 @@ class LineScreen extends StatelessWidget {
           margin: const EdgeInsets.only(top: 8),
           clipBehavior: Clip.antiAlias,
           child: ListTile(
+            key: const ValueKey('line-visit'),
+            leading: const Icon(LucideIcons.briefcaseBusiness, color: kBlue),
+            title: Text(l.lvTitle),
+            subtitle: Text(l.lvHint),
+            trailing: const Icon(LucideIcons.play, color: kBlue),
+            onTap: () => _startVisit(context, line),
+          ),
+        ),
+        for (final v in context.read<AppController>().qa.lineVisits(line.id))
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: VisitRow(key: ValueKey('lv-visit-${v.id}'), visit: v, margin: EdgeInsets.zero),
+          ),
+        Card(
+          margin: const EdgeInsets.only(top: 8),
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
             key: const ValueKey('line-compare'),
             leading: const Icon(LucideIcons.columns3, color: kBlue),
             title: Text(l.cmpTitle),
@@ -237,13 +322,13 @@ class LineScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context)
                     .push(MaterialPageRoute<void>(builder: (_) => SupplierEditorScreen(supplierId: s.id))),
                 trailing: editable
-                    ? IconButton(
-                        key: ValueKey('cand-remove-${s.id}'),
-                        icon: const Icon(LucideIcons.x, color: kGrey),
-                        onPressed: () async {
-                          if (await confirmQaDelete(context, l.supRemoveConfirm(s.details.name)) &&
-                              !await proc.removeCandidate(line.id, s.id) &&
-                              context.mounted) {
+                    ? RemoveMenu(
+                        key: ValueKey('cand-menu-${s.id}'),
+                        itemKey: ValueKey('cand-remove-${s.id}'),
+                        name: s.details.name,
+                        message: l.supRemoveConfirm(s.details.name),
+                        onRemove: () async {
+                          if (!await proc.removeCandidate(line.id, s.id) && context.mounted) {
                             ScaffoldMessenger.of(context)
                               ..clearSnackBars()
                               ..showSnackBar(SnackBar(

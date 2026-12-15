@@ -23,6 +23,7 @@ class AnswerImport {
     this.byRefs = false,
     this.noProps = false,
     this.items = const [],
+    this.sourceTitle = '',
   });
   final String lineId;
   final String supplierId;
@@ -39,6 +40,9 @@ class AnswerImport {
   /// Belgede form bilgisi yok (sürüm: güncel).
   final bool noProps;
   final List<ReviewItem> items;
+
+  /// Faýlsyz import (duşuşykdan): çeşmäniň ady.
+  final String sourceTitle;
 }
 
 enum ReviewKind {
@@ -167,6 +171,35 @@ QuestionAnswer? parseAnswer(FormQuestion q, String text) {
 
 bool _sameAnswer(QuestionAnswer a, QuestionAnswer b) =>
     a.notApplicable == b.notApplicable && a.value == b.value && a.note == b.note;
+
+/// Duşuşykdan geçirmek üçin syn sanawy: [items] — soragnama soragy, goşmaçamy, duşuşykdaky jogap.
+/// Jogapsyz → `missing`; öňki jogap ýok → `matched`; deň (✓/✗ hem) → `same`; başga → `overwrite`.
+/// Suratlar geçirilmeýär.
+List<ReviewItem> buildVisitReview({
+  required List<(FormQuestion, bool, QuestionAnswer)> items,
+  required Map<String, QuestionAnswer> existing,
+}) =>
+    [
+      for (final (q, extra, a) in items)
+        () {
+          final old = existing[q.id];
+          final oldOrNull =
+              old == null || old.status == AnswerStatus.unanswered && old.note.isEmpty && old.verdict == Verdict.none
+                  ? null
+                  : old;
+          if (a.status == AnswerStatus.unanswered && a.note.isEmpty && a.verdict == Verdict.none) {
+            return ReviewItem(kind: ReviewKind.missing, question: q, extra: extra, raw: '', existing: oldOrNull);
+          }
+          final incoming =
+              QuestionAnswer(value: a.value, notApplicable: a.notApplicable, note: a.note, verdict: a.verdict);
+          final kind = oldOrNull == null
+              ? ReviewKind.matched
+              : _sameAnswer(oldOrNull, incoming) && oldOrNull.verdict == incoming.verdict
+                  ? ReviewKind.same
+                  : ReviewKind.overwrite;
+          return ReviewItem(kind: kind, question: q, extra: extra, raw: '', incoming: incoming, existing: oldOrNull);
+        }(),
+    ];
 
 /// Form soruları + ek sorular için inceleme listesi; sonra tanınmayan alanlar.
 List<ReviewItem> buildReview({

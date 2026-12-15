@@ -122,6 +122,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.descendant(of: find.byKey(ValueKey('quotes-${e.a.id}')), matching: find.text('Teklipler: 1')),
         findsOneWidget);
+    await tapKey(t, 'cand-menu-${e.a.id}');
     await tapKey(t, 'cand-remove-${e.a.id}');
     await tapKey(t, 'qa-confirm-delete');
     expect(find.text('Bu üpjünçiniň bu liniýada teklipleri bar: aýryp bolmaýar.'), findsOneWidget);
@@ -138,6 +139,8 @@ void main() {
     final e = await setup();
     await e.c.setLocale('ru');
     await openLine(t, e);
+    await t.scrollUntilVisible(find.byKey(ValueKey('quotes-${e.b.id}')), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Предложения: 0'), findsNWidgets(2));
     await tapKey(t, 'quotes-${e.a.id}');
     await tapKey(t, 'qt-add');
